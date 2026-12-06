@@ -4,7 +4,7 @@ Profesor de idiomas con IA: conversa por texto o voz, adapta el nivel, detecta t
 
 ## Cómo se usa
 1. Descarga el instalador desde **Releases** (`.exe`, `.dmg`, `.AppImage`/`.deb`, `.apk`).
-2. Abre la app y pega tu **clave API de Anthropic** (https://console.anthropic.com). Se guarda solo en tu dispositivo.
+2. Por defecto la IA funciona **gratis y en tu propio dispositivo** (sin cuentas ni claves). La primera vez descarga el modelo (1–2,5 GB). Necesita un navegador con WebGPU (Chrome o Edge recientes). Opcionalmente puedes elegir «Anthropic» y usar tu clave API para mejor calidad.
 3. Elige tu idioma, el que quieres aprender y pulsa «Empezar clase».
 
 ## Publicar tus instaladores
@@ -15,6 +15,11 @@ git push -u origin main
 git tag v1.0.0 && git push --tags
 ```
 GitHub Actions compila todo (unos 15 min) y lo sube a la pestaña **Releases**.
+
+## Usar Off Grid AI (gratis, en tu PC)
+1. Instala **Off Grid AI Desktop** (https://github.com/off-grid-ai/OGAD/releases/latest) y descarga un modelo multilingüe desde su catálogo.
+2. Deja activo su servidor local (Gateway), normalmente en `http://127.0.0.1:7878/v1`.
+3. En Profe IA elige «Off Grid AI (en tu PC)». Funciona mejor en la app de escritorio (.exe/.dmg/.AppImage). En el móvil no está disponible.
 
 ## Probar en local
 ```bash
