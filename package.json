@@ -1,0 +1,29 @@
+{
+  "name": "profe-ia",
+  "version": "1.0.0",
+  "description": "Profesor de idiomas con IA: clases por voz y texto, exámenes y refuerzo",
+  "main": "electron/main.js",
+  "author": "DanielPL199 <cerrito_199@hotmail.com>",
+  "license": "MIT",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --publish never"
+  },
+  "build": {
+    "appId": "com.profeia.app",
+    "productName": "Profe IA",
+    "files": ["electron/**", "www/**"],
+    "directories": { "output": "dist" },
+    "win": { "target": "nsis" },
+    "mac": { "target": "dmg", "category": "public.app-category.education" },
+    "linux": { "target": ["AppImage", "deb"], "category": "Education" }
+  },
+  "devDependencies": {
+    "@capacitor/android": "^6.1.0",
+    "@capacitor/cli": "^6.1.0",
+    "@capacitor/core": "^6.1.0",
+    "@capacitor/ios": "^6.1.0",
+    "electron": "^33.0.0",
+    "electron-builder": "^25.0.0"
+  }
+}
