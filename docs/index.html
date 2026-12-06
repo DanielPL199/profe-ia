@@ -131,8 +131,8 @@ $("#mic").onclick=async()=>{
 const C=window.Capacitor,P=C&&C.isNativePlatform&&C.isNativePlatform()&&C.Plugins&&C.Plugins.SpeechRecognition,SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 if(live){mb(false);try{rec&&rec.stop();P&&await P.stop()}catch(e){}return}
 try{speechSynthesis.cancel()}catch(e){}
-if(P){try{const av=await P.available();if(!av.available){hint("Este móvil no tiene servicio de reconocimiento de voz. Instala o actualiza la app «Google» y los «Servicios de voz de Google».");return}const a=await P.requestPermissions();if(a.speechRecognition!=="granted"){hint("Permite el micrófono a la app en los ajustes del móvil.");return}
-mb(true);const r=await P.start({language:L[T()],maxResults:1,partialResults:false,popup:false});mb(false);const t=r&&r.matches&&r.matches[0];if(t)send(t);else hint("No te he oído. Inténtalo otra vez.")}catch(e){mb(false);hint("No se pudo usar el micrófono: "+((e&&(e.message||e.errorMessage))||JSON.stringify(e)||"error desconocido")+". Revisa el permiso del micrófono y el servicio de voz de Google.")}return}
+if(P){try{const a=await P.requestPermissions();if(a.speechRecognition!=="granted"){hint("Permite el micrófono a la app en los ajustes del móvil.");return}
+mb(true);const r=await P.start({language:L[T()],maxResults:1,partialResults:false,popup:false});mb(false);const t=r&&r.matches&&r.matches[0];if(t)send(t);else hint("No te he oído. Inténtalo otra vez.")}catch(e){mb(false);hint("No se pudo usar el micrófono. Revisa el permiso y que el servicio de voz de Google esté instalado.")}return}
 if(SR&&!/Electron/.test(navigator.userAgent)){rec=new SR();rec.lang=L[T()];rec.onresult=e=>{mb(false);send(e.results[0][0].transcript)};rec.onend=()=>mb(false);rec.onerror=e=>{mb(false);hint(e.error=="not-allowed"?"Permite el micrófono para esta página en el navegador.":"El micrófono falló ("+e.error+"). Necesitas conexión a internet.")};mb(true);try{rec.start()}catch(e){mb(false)}return}
 hint("Este programa no admite reconocimiento de voz. Usa la versión web instalada desde Chrome o Edge, o escribe tu mensaje.")};
 /* Examen */
