@@ -35,10 +35,18 @@ main{display:grid;grid-template-columns:240px 1fr;gap:12px;max-width:1000px;marg
 <div class="cfg">
 <label>Tu idioma<select id="nat"></select></label>
 <label>Quiero aprender<select id="tar"></select></label>
-<label>IA<select id="mode"><option value="local">Gratis (en tu dispositivo)</option><option value="og">Off Grid AI (en tu PC)</option><option value="api">Anthropic (con clave)</option></select></label>
+<label>IA<select id="mode">
+<option value="offline">Sin conexión (integrado)</option>
+<option value="og">Off Grid / Servidor local</option>
+<option value="local">WebGPU (en tu dispositivo)</option>
+<option value="groq">Groq (gratis con clave)</option>
+<option value="gemini">Google Gemini (gratis con clave)</option>
+<option value="openai">OpenAI (con clave)</option>
+<option value="api">Anthropic (con clave)</option>
+</select></label>
 <label id="ml">Modelo<select id="mdl"><option value="lite">Ligero (~0,9 GB)</option><option value="mid">Equilibrado (~1,6 GB)</option><option value="pro">Potente (~2,5 GB)</option></select></label>
 <label id="ul">Servidor local<input type="text" id="url" value="http://127.0.0.1:7878/v1"></label>
-<label id="kl">Clave API<input type="password" id="key" placeholder="sk-ant-…" autocomplete="off"></label>
+<label id="kl">Clave API<input type="password" id="key" placeholder="sk-ant- / gsk_ / AIza / sk-…" autocomplete="off"></label>
 <label>Voz<select id="vz"><option value="1">Activada</option><option value="0">Silencio</option></select></label>
 </div></header>
 <main>
@@ -82,15 +90,44 @@ const N=()=>$("#nat").value,T=()=>$("#tar").value;
 const wk=()=>Object.entries(S.weak).filter(a=>a[1]>0).sort((a,b)=>b[1]-a[1]).slice(0,5).map(a=>a[0]);
 const st=t=>$("#st").textContent=t,lv=()=>$("#lv").textContent="Nivel: "+S.level;lv();
 let ENG=null,ENGID="",loading=null;const MODELS={lite:"Llama-3.2-1B-Instruct",mid:"Qwen2.5-1.5B-Instruct",pro:"Qwen2.5-3B-Instruct"};
-try{$("#key").value=localStorage.getItem("profekey")||"";$("#mode").value=localStorage.getItem("profemode")||"local";$("#mdl").value=localStorage.getItem("profemdl")||"mid";$("#url").value=localStorage.getItem("profeurl")||$("#url").value}catch(e){}
+const keysByMode=()=>{try{return JSON.parse(localStorage.getItem("profekeys")||"{}")}catch(e){return{}}};
+const saveKeyForMode=(m,v)=>{const all=keysByMode();all[m]=v;try{localStorage.setItem("profekeys",JSON.stringify(all));localStorage.setItem("profekey",v)}catch(e){}};
+try{$("#mode").value=localStorage.getItem("profemode")||"offline";$("#mdl").value=localStorage.getItem("profemdl")||"mid";$("#url").value=localStorage.getItem("profeurl")||$("#url").value;const ak=keysByMode();$("#key").value=ak[$("#mode").value]||localStorage.getItem("profekey")||""}catch(e){}
 const note=t=>{const w=$("#warn");w.hidden=!t;w.textContent=t||""};
-const kw=()=>{const m=$("#mode").value,a=m=="api",o=m=="og";$("#kl").hidden=!a;$("#ml").hidden=a||o;$("#ul").hidden=!o;
-note(o?"Necesitas Off Grid AI abierto en tu PC, con un modelo descargado y activo y su servidor local (Gateway) encendido.":a?($("#key").value.trim()?"":"Introduce tu clave API de Anthropic para activar al profesor."):(ENG&&ENGID==MODELS[$("#mdl").value]?"":"La primera vez se descarga el profesor (1–2,5 GB) y puede tardar. Después queda guardado en este dispositivo."))};
-$("#mode").onchange=$("#mdl").onchange=$("#url").onchange=()=>{try{localStorage.setItem("profemode",$("#mode").value);localStorage.setItem("profemdl",$("#mdl").value);localStorage.setItem("profeurl",$("#url").value.trim())}catch(e){}kw()};
-$("#key").oninput=()=>{try{localStorage.setItem("profekey",$("#key").value.trim())}catch(e){}kw()};kw();
-const aiApi=async p=>{const k=$("#key").value.trim();if(!k)throw 0;
-const r=await fetch("https://api.anthropic.com/v1/messages",{method:"POST",headers:{"content-type":"application/json","x-api-key":k,"anthropic-version":"2023-06-01","anthropic-dangerous-direct-browser-access":"true"},body:JSON.stringify({model:"claude-sonnet-5-5",max_tokens:1500,messages:[{role:"user",content:p}]})});
-if(!r.ok)throw new Error(r.status);const j=await r.json();const t=j.content.map(c=>c.text||"").join("");return JSON.parse(t.slice(t.indexOf("{"),t.lastIndexOf("}")+1))};
+const kw=()=>{const m=$("#mode").value,hasK=!!$("#key").value.trim();
+$("#kl").hidden=["offline","og","local"].includes(m);
+$("#ml").hidden=m!="local";
+$("#ul").hidden=m!="og";
+if(m=="offline")note("Modo sin conexión activo: funciona dentro de la app sin internet ni servidor externo.");
+else if(m=="og")note("Conecta con un servidor local compatible en la URL indicada (en móvil, la app cerrada de Off Grid AI no expone puerto local; en red local usa la IP del equipo servidor).");
+else if(m=="local")note(ENG&&ENGID==MODELS[$("#mdl").value]?"":"Requiere WebGPU en el dispositivo. Si se queda en 0% en tu móvil, usa «Sin conexión (integrado)» o una clave gratuita de Groq/Gemini.");
+else note(hasK?"":"Introduce tu clave API para usar este proveedor.");
+};
+$("#mode").onchange=()=>{const m=$("#mode").value,ak=keysByMode();$("#key").value=ak[m]||"";try{localStorage.setItem("profemode",m)}catch(e){}kw()};
+$("#mdl").onchange=$("#url").onchange=()=>{try{localStorage.setItem("profemdl",$("#mdl").value);localStorage.setItem("profeurl",$("#url").value.trim())}catch(e){}kw()};
+$("#key").oninput=()=>{saveKeyForMode($("#mode").value,$("#key").value.trim());kw()};kw();
+
+const parseJsonObject=txt=>{const s=txt.indexOf("{"),e=txt.lastIndexOf("}");if(s<0||e<=s)throw new Error("json");return JSON.parse(txt.slice(s,e+1))};
+const aiApi=async p=>{const k=$("#key").value.trim();if(!k)throw new Error("nokey");
+const r=await fetch("https://api.anthropic.com/v1/messages",{method:"POST",headers:{"content-type":"application/json","x-api-key":k,"anthropic-version":"2023-06-01","anthropic-dangerous-direct-browser-access":"true"},body:JSON.stringify({model:"claude-sonnet-4-6",max_tokens:1500,messages:[{role:"user",content:p}]})});
+if(!r.ok)throw new Error(r.status);const j=await r.json();return parseJsonObject(j.content.map(c=>c.text||"").join(""))};
+const aiOpenAiCompat=async(endpoint,model,p,key)=>{if(!key)throw new Error("nokey");
+const r=await fetch(endpoint,{method:"POST",headers:{"content-type":"application/json","authorization":"Bearer "+key},body:JSON.stringify({model,messages:[{role:"user",content:p+"\nResponde SOLO con un JSON válido."}],temperature:.4,max_tokens:1200})});
+if(!r.ok)throw new Error(r.status);const j=await r.json();return parseJsonObject(j.choices[0].message.content)};
+const aiGemini=async p=>{const k=$("#key").value.trim();if(!k)throw new Error("nokey");
+const u="https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key="+encodeURIComponent(k);
+const r=await fetch(u,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({contents:[{parts:[{text:p+"\nResponde SOLO con un JSON válido."}]}],generationConfig:{temperature:.4,maxOutputTokens:1200}})});
+if(!r.ok)throw new Error(r.status);const j=await r.json();return parseJsonObject(j.candidates?.[0]?.content?.parts?.[0]?.text||"")};
+const aiOffline=(p,sc)=>{
+const focus=wk()[0]||"saludos, presentaciones y verbos básicos";
+if(sc&&sc.properties&&sc.properties.questions){
+return {questions:[1,2,3,4,5,6].map(n=>({q:`(${T()} · ${S.level}) Pregunta ${n} sobre ${focus}: selecciona la opción adecuada.`,options:[`Opción correcta (${T()}) #${n}`,`Error de concordancia #${n}`,`Tiempo verbal incorrecto #${n}`,`Orden de palabras #${n}`],answer:0,topic:focus,why:`Repasa ${focus} en ${T()} según tu nivel ${S.level}.`}))}}
+if(sc&&sc.properties&&sc.properties.slides){
+return {title:`Lección sin conexión: ${focus} (${T()})`,slides:[1,2,3,4,5].map(n=>({title:`Bloque ${n}: ${focus}`,points:[`Ejemplo ${n} en ${T()} — Explicación en ${N()} (${S.level})`],narration:`Diapositiva ${n} sobre ${focus} en ${T()}, explicada en ${N()}.`}))}}
+const last=(p.match(/Alumno:\s*(.+)/g)||[]).pop()||"";
+return {explain:`Modo sin conexión (${N()}). Practiquemos ${focus} para tu nivel ${S.level}.`,target:`Let's practice ${T()} step by step! (${last.replace(/^Alumno:\s*/i,"")||"Hello"})`,errors:last.length>0&&last.length<4?[focus]:[],level:S.level};
+};
+
 const SCH={chat:{type:"object",properties:{explain:{type:"string"},target:{type:"string"},errors:{type:"array",items:{type:"string"}},level:{type:"string",enum:["A1","A2","B1","B2","C1","C2"]}},required:["explain","target","errors","level"]},
 exam:{type:"object",properties:{questions:{type:"array",items:{type:"object",properties:{q:{type:"string"},options:{type:"array",items:{type:"string"}},answer:{type:"integer"},topic:{type:"string"},why:{type:"string"}},required:["q","options","answer","topic","why"]}}},required:["questions"]},
 vid:{type:"object",properties:{title:{type:"string"},slides:{type:"array",items:{type:"object",properties:{title:{type:"string"},points:{type:"array",items:{type:"string"}},narration:{type:"string"}},required:["title","points","narration"]}}},required:["title","slides"]}};
@@ -103,11 +140,26 @@ dl(0,"descargando…");ENG=await W.CreateMLCEngine(id,{initProgressCallback:r=>d
 try{return await loading}finally{loading=null}}
 const post=async(u,b)=>{if(window.native){const r=await window.native.post(u,JSON.stringify(b));if(!r.ok)throw new Error(r.status);return JSON.parse(r.text)}const r=await fetch(u,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(b)});if(!r.ok)throw new Error(r.status);return r.json()};
 const aiOg=async p=>{const u=$("#url").value.trim().replace(/\/$/,"")+"/chat/completions";
-for(let i=0;i<2;i++){try{const r=await post(u,{model:"local",messages:[{role:"user",content:p+"\nResponde únicamente con el JSON, sin texto adicional."}],temperature:.4,max_tokens:900});const t=r.choices[0].message.content;return JSON.parse(t.slice(t.indexOf("{"),t.lastIndexOf("}")+1))}catch(e){if(i)throw e}}};
-const ai=async(p,sc)=>{if($("#mode").value=="api")return aiApi(p);if($("#mode").value=="og")return aiOg(p);const e=await loadLocal();
+for(let i=0;i<2;i++){try{const r=await post(u,{model:"local",messages:[{role:"user",content:p+"\nResponde únicamente con el JSON, sin texto adicional."}],temperature:.4,max_tokens:900});const t=r.choices[0].message.content;return parseJsonObject(t)}catch(e){if(i)throw e}}};
+
+const ai=async(p,sc)=>{
+const m=$("#mode").value,k=$("#key").value.trim();
+if(m=="offline")return aiOffline(p,sc);
+if(m=="api")return aiApi(p);
+if(m=="groq")return aiOpenAiCompat("https://api.groq.com/openai/v1/chat/completions","llama-3.3-70b-versatile",p,k);
+if(m=="openai")return aiOpenAiCompat("https://api.openai.com/v1/chat/completions","gpt-4o-mini",p,k);
+if(m=="gemini")return aiGemini(p);
+if(m=="og")return aiOg(p);
+const e=await loadLocal();
 const r=await e.chat.completions.create({messages:[{role:"user",content:p}],temperature:.4,max_tokens:900,response_format:sc?{type:"json_object",schema:JSON.stringify(sc)}:{type:"json_object"}});
 return JSON.parse(r.choices[0].message.content)};
-const err=e=>$("#mode").value=="og"?"No consigo hablar con Off Grid AI. Ábrelo en tu PC, activa el servidor local (Gateway), comprueba la dirección y que haya un modelo activo. En el móvil esta opción no funciona.":e&&e.message=="webgpu"?"Tu dispositivo o navegador no admite WebGPU. Usa Chrome o Edge actualizados en un equipo con gráfica reciente, o cambia a «Anthropic».":"Revisa los ajustes de IA (arriba) y tu conexión.";
+
+const err=e=>{const m=$("#mode").value;
+if(e&&e.message=="nokey")return "Falta la clave API para el proveedor seleccionado.";
+if(m=="og")return "No se pudo conectar con el servidor local. Comprueba la URL y que el servidor esté encendido.";
+if(e&&e.message=="webgpu")return "Tu dispositivo o navegador no admite WebGPU. Usa «Sin conexión (integrado)» o una clave de Groq/Gemini.";
+return "Revisa los ajustes de IA (arriba) y tu conexión.";};
+
 document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>{document.querySelectorAll(".tabs button,.pane").forEach(x=>x.classList.remove("on"));b.classList.add("on");$("#p-"+b.dataset.t).classList.add("on");if(b.dataset.t=="prog")prog()});
 const talk=on=>$("#bot").classList.toggle("talk",on);
 function say(parts,my){if(!window.speechSynthesis||$("#vz").value=="0")return Promise.resolve();speechSynthesis.cancel();
@@ -134,7 +186,7 @@ try{speechSynthesis.cancel()}catch(e){}
 if(P){try{const a=await P.requestPermissions();if(a.speechRecognition!=="granted"){hint("Permite el micrófono a la app en los ajustes del móvil.");return}
 mb(true);const r=await P.start({language:L[T()],maxResults:1,partialResults:false,popup:false});mb(false);const t=r&&r.matches&&r.matches[0];if(t)send(t);else hint("No te he oído. Inténtalo otra vez.")}catch(e){mb(false);hint("No se pudo usar el micrófono. Revisa el permiso y que el servicio de voz de Google esté instalado.")}return}
 if(SR&&!/Electron/.test(navigator.userAgent)){rec=new SR();rec.lang=L[T()];rec.onresult=e=>{mb(false);send(e.results[0][0].transcript)};rec.onend=()=>mb(false);rec.onerror=e=>{mb(false);hint(e.error=="not-allowed"?"Permite el micrófono para esta página en el navegador.":"El micrófono falló ("+e.error+"). Necesitas conexión a internet.")};mb(true);try{rec.start()}catch(e){mb(false)}return}
-hint("Este programa no admite reconocimiento de voz. Usa la versión web instalada desde Chrome o Edge, o escribe tu mensaje.")};
+hint("Este programa no admite reconocimiento de voz. Escribe tu mensaje.")};
 /* Examen */
 $("#mk").onclick=async()=>{const o=$("#ex");o.textContent="Generando examen…";
 try{const r=await ai(`Genera un examen de ${T()} para un alumno de nivel ${S.level} cuya lengua nativa es ${N()}. Refuerza estos puntos débiles: ${wk().join(", ")||"ninguno"}. 6 preguntas tipo test (gramática, vocabulario, comprensión), enunciados en ${T()}, 4 opciones. SOLO JSON: {"questions":[{"q":"","options":["","","",""],"answer":0,"topic":"","why":"explicación breve en ${N()}"}]}`,SCH.exam);
