@@ -41,6 +41,7 @@ main{display:grid;grid-template-columns:240px 1fr;gap:12px;max-width:1000px;marg
 <label id="ml">Modelo<select id="mdl"><option value="lite">Ligero (~0,9 GB)</option><option value="mid">Equilibrado (~1,6 GB)</option><option value="pro">Potente (~2,5 GB)</option></select></label>
 <label id="kl">Clave<input type="password" id="key" placeholder="clave API" autocomplete="off"></label>
 <label>Voz<select id="vz"><option value="1">Activada</option><option value="0">Silencio</option></select></label>
+<label>Tiempo para pensar<select id="pt"><option value="5">5 s</option><option value="10">10 s</option><option value="15">15 s</option><option value="30">30 s</option><option value="0">Hasta pulsar ⏹</option></select></label>
 </div></header>
 <main>
 <aside class="card side">
@@ -93,7 +94,7 @@ const PRE=[["gemini","Google Gemini (gratis con clave)","https://generativelangu
 ["mis","Mistral","https://api.mistral.ai/v1","mistral-small-latest",1],
 ["cus","Otro servidor compatible con OpenAI","http://192.168.1.10:8080/v1","",0]];
 [["local","Gratis (en tu dispositivo)"],["p:og","Off Grid AI (en tu PC)"],["api","Anthropic (con clave)"]].concat(PRE.filter(p=>p[0]!="og").map(p=>["p:"+p[0],p[1]])).forEach(([v,t])=>{const o=E("option",0,t);o.value=v;$("#mode").append(o)});
-let CF={mode:"oa",pre:"gemini",mdl:"mid",u:{},m:{},k:{}};
+let CF={mode:"oa",pre:"gemini",mdl:"mid",pt:15,u:{},m:{},k:{}};
 try{Object.assign(CF,JSON.parse(localStorage.getItem("profecfg")||"{}"))}catch(e){}
 if(CF.m&&CF.m.gemini=="gemini-2.5-flash")delete CF.m.gemini;
 const sv=()=>{try{localStorage.setItem("profecfg",JSON.stringify(CF))}catch(e){}};
@@ -106,10 +107,10 @@ else if(CF.mode=="local"&&!(ENG&&ENGID==MODELS[CF.mdl]))t="La primera vez se des
 note(t)};
 const ui=()=>{const oa=CF.mode=="oa",lo=CF.mode=="local",p=PR();$("#mode").value=CF.mode=="oa"?"p:"+CF.pre:CF.mode;$("#mdl").value=CF.mdl;
 $("#url").value=CF.u[CF.pre]||p[2];$("#mn").value=CF.m[CF.pre]||p[3];$("#key").value=CF.k[kid()]||"";
-$("#ul").hidden=!oa;$("#nl").hidden=!oa;$("#ml").hidden=!lo;$("#kl").hidden=lo||(oa&&!p[4]&&CF.pre!="cus");kw()};
+$("#pt").value=CF.pt;$("#ul").hidden=!oa;$("#nl").hidden=!oa;$("#ml").hidden=!lo;$("#kl").hidden=lo||(oa&&!p[4]&&CF.pre!="cus");kw()};
 $("#mode").onchange=$("#mdl").onchange=()=>{const v=$("#mode").value;if(v.startsWith("p:")){CF.mode="oa";CF.pre=v.slice(2)}else CF.mode=v;CF.mdl=$("#mdl").value;sv();ui()};
 $("#url").oninput=()=>{CF.u[CF.pre]=$("#url").value.trim();sv()};$("#mn").oninput=()=>{CF.m[CF.pre]=$("#mn").value.trim();sv()};
-$("#key").oninput=()=>{CF.k[kid()]=$("#key").value.trim();sv();kw()};ui();
+$("#key").oninput=()=>{CF.k[kid()]=$("#key").value.trim();sv();kw()};$("#pt").onchange=()=>{CF.pt=+$("#pt").value;sv()};ui();
 const aiApi=async p=>{const k=$("#key").value.trim();if(!k)throw 0;
 const r=await fetch("https://api.anthropic.com/v1/messages",{method:"POST",headers:{"content-type":"application/json","x-api-key":k,"anthropic-version":"2023-06-01","anthropic-dangerous-direct-browser-access":"true"},body:JSON.stringify({model:"claude-sonnet-5-5",max_tokens:1500,messages:[{role:"user",content:p}]})});
 if(!r.ok)throw new Error(r.status);const j=await r.json();const t=j.content.map(c=>c.text||"").join("");return JSON.parse(t.slice(t.indexOf("{"),t.lastIndexOf("}")+1))};
@@ -163,15 +164,30 @@ st("Listo para la clase");busy=false}
 $("#go").onclick=()=>send($("#inp").value);$("#inp").onkeydown=e=>{if(e.key=="Enter")send($("#inp").value)};
 $("#start").onclick=()=>send(`Hola, quiero empezar mi clase de ${T()}. Evalúa mi nivel con una pregunta sencilla.`);
 $("#rep").onclick=()=>send(wk().length?`Quiero repasar mis puntos débiles: ${wk().join(", ")}. Dame ejercicios.`:"Quiero practicar conversación libre.");
-let rec=null,live=false;const hint=t=>msg("","🎤",t),mb=on=>{live=on;$("#mic").textContent=on?"⏹":"🎤"};
-$("#mic").onclick=async()=>{
+let live=false,fin=null;const hint=t=>msg("","🎤",t);
+const micUI=on=>{live=on;$("#mic").textContent=on?"⏹":"🎤"};
+async function startMic(){
 const C=window.Capacitor,P=C&&C.isNativePlatform&&C.isNativePlatform()&&C.Plugins&&C.Plugins.SpeechRecognition,SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-if(live){mb(false);try{rec&&rec.stop();P&&await P.stop()}catch(e){}return}
 try{speechSynthesis.cancel()}catch(e){}
-if(P){try{const av=await P.available();if(!av.available){hint("Este móvil no tiene servicio de reconocimiento de voz. Instala o actualiza la app «Google» y los «Servicios de voz de Google».");return}const a=await P.requestPermissions();if(a.speechRecognition!=="granted"){hint("Permite el micrófono a la app en los ajustes del móvil.");return}
-mb(true);const r=await P.start({language:L[T()],maxResults:1,partialResults:false,popup:false});mb(false);const t=r&&r.matches&&r.matches[0];if(t)send(t);else hint("No te he oído. Inténtalo otra vez.")}catch(e){mb(false);const m=(e&&(e.message||e.errorMessage))||JSON.stringify(e)||"";hint(/understand|match|speech/i.test(m)?"No te he entendido. Pulsa 🎤, espera un segundo y habla claro.":"No se pudo usar el micrófono: "+m+". Revisa el permiso y el servicio de voz de Google.")}return}
-if(SR&&!/Electron/.test(navigator.userAgent)){rec=new SR();rec.lang=L[T()];rec.onresult=e=>{mb(false);send(e.results[0][0].transcript)};rec.onend=()=>mb(false);rec.onerror=e=>{mb(false);hint(e.error=="not-allowed"?"Permite el micrófono para esta página en el navegador.":"El micrófono falló ("+e.error+"). Necesitas conexión a internet.")};mb(true);try{rec.start()}catch(e){mb(false)}return}
-hint("Este programa no admite reconocimiento de voz. Usa la versión web instalada desde Chrome o Edge, o escribe tu mensaje.")};
+let buf="",part="",last=Date.now(),active=true,stopEng=()=>{},tm=null;
+const txt=()=>(buf+" "+part).trim(),show=()=>{$("#inp").value=txt()};
+fin=ok=>{if(!active)return;active=false;clearInterval(tm);const t=txt();micUI(false);stopEng();$("#inp").value="";fin=null;if(ok&&t)send(t);else if(ok)hint("No te he oído. Pulsa 🎤 y habla cuando quieras.")};
+tm=setInterval(()=>{const p=+$("#pt").value*1000;if(p&&Date.now()-last>p)fin(true)},400);
+if(P){try{const av=await P.available();if(!av.available){fin(false);hint("Este móvil no tiene servicio de reconocimiento de voz. Instala o actualiza la app «Google» y los «Servicios de voz de Google».");return}
+const a=await P.requestPermissions();if(a.speechRecognition!=="granted"){fin(false);hint("Permite el micrófono a la app en los ajustes del móvil.");return}
+const o={language:L[T()],maxResults:1,partialResults:true,popup:false};
+const l1=await P.addListener("partialResults",d=>{const t=(d.matches||d.value||[])[0];if(t){part=t;last=Date.now();show()}});
+const l2=await P.addListener("listeningState",d=>{if(d.status!="stopped")return;if(part){buf+=(buf?" ":"")+part;part=""}show();if(active)setTimeout(()=>{if(active)P.start(o).catch(()=>{})},400)});
+stopEng=()=>{try{P.stop()}catch(e){}try{l1.remove();l2.remove()}catch(e){}};
+last=Date.now();micUI(true);await P.start(o)}
+catch(e){const m=(e&&(e.message||e.errorMessage))||JSON.stringify(e)||"";if(fin)fin(false);hint("No se pudo usar el micrófono: "+m+". Revisa el permiso y el servicio de voz de Google.")}return}
+if(SR&&!/Electron/.test(navigator.userAgent)){const rec=new SR(),done=new Set();rec.lang=L[T()];rec.continuous=true;rec.interimResults=true;
+rec.onresult=e=>{let it="";for(let i=e.resultIndex;i<e.results.length;i++){const r=e.results[i];if(r.isFinal){if(!done.has(i)){done.add(i);buf+=(buf?" ":"")+r[0].transcript.trim()}}else it+=r[0].transcript}part=it.trim();last=Date.now();show()};
+rec.onend=()=>{done.clear();if(active){if(part){buf+=(buf?" ":"")+part;part=""}try{rec.start()}catch(e){}}};
+rec.onerror=e=>{if(e.error=="not-allowed"||e.error=="service-not-allowed"){fin&&fin(false);hint("Permite el micrófono para esta página en el navegador.")}else if(e.error=="network"||e.error=="audio-capture"){fin&&fin(false);hint("El micrófono falló ("+e.error+"). Comprueba la conexión y el micrófono.")}};
+stopEng=()=>{try{rec.stop()}catch(e){}};last=Date.now();micUI(true);try{rec.start()}catch(e){fin(false);hint("No se pudo iniciar el micrófono.")}return}
+fin(false);hint("Este programa no admite reconocimiento de voz. Usa la versión web instalada desde Chrome o Edge, o escribe tu mensaje.")}
+$("#mic").onclick=()=>{if(live&&fin)fin(true);else if(!live)startMic()};
 /* Examen */
 $("#mk").onclick=async()=>{const o=$("#ex");o.textContent="Generando examen…";
 try{const r=await ai(`Genera un examen de ${T()} para un alumno de nivel ${S.level} cuya lengua nativa es ${N()}. Refuerza estos puntos débiles: ${wk().join(", ")||"ninguno"}. 6 preguntas tipo test (gramática, vocabulario, comprensión), enunciados en ${T()}, 4 opciones. SOLO JSON: {"questions":[{"q":"","options":["","","",""],"answer":0,"topic":"","why":"explicación breve en ${N()}"}]}`,SCH.exam);
