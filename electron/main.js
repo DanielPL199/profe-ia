@@ -1,11 +1,11 @@
 const { app, BrowserWindow, session, ipcMain } = require("electron");
 const path = require("path");
 
-// Peticiones al servidor local (Off Grid AI) hechas desde el proceso principal: sin problemas de CORS
-ipcMain.handle("llm", async (_e, { url, body }) => {
+// Peticiones a servicios de IA hechas desde el proceso principal: sin problemas de CORS
+ipcMain.handle("llm", async (_e, { url, headers, body }) => {
   const u = new URL(url);
-  if (!["127.0.0.1", "localhost"].includes(u.hostname)) throw new Error("Solo se permite el servidor local");
-  const r = await fetch(url, { method: "POST", headers: { "content-type": "application/json" }, body });
+  if (!["http:", "https:"].includes(u.protocol)) throw new Error("URL no permitida");
+  const r = await fetch(url, { method: "POST", headers, body });
   return { ok: r.ok, status: r.status, text: await r.text() };
 });
 

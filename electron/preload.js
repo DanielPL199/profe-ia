@@ -1,2 +1,2 @@
 const { contextBridge, ipcRenderer } = require("electron");
-contextBridge.exposeInMainWorld("native", { post: (url, body) => ipcRenderer.invoke("llm", { url, body }) });
+contextBridge.exposeInMainWorld("native", { post: (url, headers, body) => ipcRenderer.invoke("llm", { url, headers, body }) });

@@ -16,10 +16,12 @@ git tag v1.0.0 && git push --tags
 ```
 GitHub Actions compila todo (unos 15 min) y lo sube a la pestaña **Releases**.
 
-## Usar Off Grid AI (gratis, en tu PC)
-1. Instala **Off Grid AI Desktop** (https://github.com/off-grid-ai/OGAD/releases/latest) y descarga un modelo multilingüe desde su catálogo.
-2. Deja activo su servidor local (Gateway), normalmente en `http://127.0.0.1:7878/v1`.
-3. En Profe IA elige «Off Grid AI (en tu PC)». Funciona mejor en la app de escritorio (.exe/.dmg/.AppImage). En el móvil no está disponible.
+## Motores de IA disponibles
+- **Servicio o servidor** (el más práctico en móvil): Google Gemini, Groq, OpenRouter, OpenAI, Mistral, y servidores propios compatibles con OpenAI (Ollama, LM Studio, Off Grid AI Desktop u otros en tu PC o red). Gemini, Groq y OpenRouter tienen plan gratuito con clave propia.
+- **Gratis en este dispositivo**: modelo local con WebGPU (solo navegadores y equipos compatibles).
+- **Anthropic**: con clave API de pago.
+
+La app de Gemini del móvil no se puede conectar a otras apps; se usa la API de Gemini con una clave gratuita de https://aistudio.google.com/apikey.
 
 ## Probar en local
 ```bash

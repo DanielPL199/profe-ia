@@ -1,1 +1,10 @@
-{ "appId": "com.profeia.app", "appName": "Profe IA", "webDir": "www" }
+{
+  "appId": "com.profeia.app",
+  "appName": "Profe IA",
+  "webDir": "www",
+  "plugins": {
+    "CapacitorHttp": {
+      "enabled": true
+    }
+  }
+}
