@@ -84,7 +84,7 @@ const N=()=>$("#nat").value,T=()=>$("#tar").value;
 const wk=()=>Object.entries(S.weak).filter(a=>a[1]>0).sort((a,b)=>b[1]-a[1]).slice(0,5).map(a=>a[0]);
 const st=t=>$("#st").textContent=t,lv=()=>$("#lv").textContent="Nivel: "+S.level;lv();
 let ENG=null,ENGID="",loading=null;const MODELS={lite:"Llama-3.2-1B-Instruct",mid:"Qwen2.5-1.5B-Instruct",pro:"Qwen2.5-3B-Instruct"};
-const PRE=[["gemini","Google Gemini (gratis con clave)","https://generativelanguage.googleapis.com/v1beta/openai","gemini-2.5-flash",1],
+const PRE=[["gemini","Google Gemini (gratis con clave)","https://generativelanguage.googleapis.com/v1beta/openai","gemini-3.5-flash-lite",1],
 ["groq","Groq (gratis con clave)","https://api.groq.com/openai/v1","llama-3.3-70b-versatile",1],
 ["or","OpenRouter (modelos gratis con clave)","https://openrouter.ai/api/v1","meta-llama/llama-3.3-70b-instruct:free",1],
 ["og","Off Grid AI Desktop (servidor en tu PC)","http://127.0.0.1:7878/v1","local",0],
@@ -96,6 +96,7 @@ const PRE=[["gemini","Google Gemini (gratis con clave)","https://generativelangu
 PRE.forEach(p=>{const o=E("option",0,p[1]);o.value=p[0];$("#pre").append(o)});
 let CF={mode:"oa",pre:"gemini",mdl:"mid",u:{},m:{},k:{}};
 try{Object.assign(CF,JSON.parse(localStorage.getItem("profecfg")||"{}"))}catch(e){}
+if(CF.m&&CF.m.gemini=="gemini-2.5-flash")delete CF.m.gemini;
 const sv=()=>{try{localStorage.setItem("profecfg",JSON.stringify(CF))}catch(e){}};
 const PR=()=>PRE.find(p=>p[0]==CF.pre)||PRE[0],kid=()=>CF.mode=="oa"?CF.pre:CF.mode;
 const note=t=>{const w=$("#warn");w.hidden=!t;w.textContent=t||""};
@@ -124,11 +125,18 @@ const W=await import("https://esm.run/@mlc-ai/web-llm");const ids=W.prebuiltAppC
 const id=ids.find(i=>i.includes(want)&&i.includes(q)&&!i.includes("1k"))||ids.find(i=>i.includes(want)&&!i.includes("1k"));if(!id)throw new Error("model");
 dl(0,"descargando…");ENG=await W.CreateMLCEngine(id,{initProgressCallback:r=>dl(Math.min(r.progress,.99),r.text)});ENGID=want;dl(1);return ENG})();
 try{return await loading}finally{loading=null}}
-const post=async(u,h,b)=>{let c,t;if(window.native){const r=await window.native.post(u,h,JSON.stringify(b));c=r.status;t=r.text}else{const r=await fetch(u,{method:"POST",headers:h,body:JSON.stringify(b)});c=r.status;t=await r.text()}
+const post=async(u,h,b,m)=>{let c,t;const bd=b==null?undefined:JSON.stringify(b);if(window.native){const r=await window.native.post(u,h,bd,m||"POST");c=r.status;t=r.text}else{const r=await fetch(u,{method:m||"POST",headers:h,body:bd});c=r.status;t=await r.text()}
 if(c<200||c>=300)throw new Error("HTTP "+c+" "+String(t).slice(0,160));return JSON.parse(t)};
+const pick=ids=>{const v=i=>parseFloat((i.match(/gemini-(\d+(?:\.\d+)?)/)||[0,0])[1]);
+return ids.map(i=>String(i).replace(/^models\//,"")).filter(i=>/gemini/.test(i)&&/flash/.test(i)&&!/(tts|image|audio|live|embed|preview|exp|thinking|vision|robot|computer)/i.test(i)).sort((a,b)=>(/lite/.test(b)-/lite/.test(a))||v(b)-v(a))};
 const aiOa=async p=>{const pr=PR(),base=($("#url").value.trim()||pr[2]).replace(/\/$/,""),k=$("#key").value.trim();if(pr[4]&&!k)throw new Error("clave");
 const h={"content-type":"application/json"};if(k)h.authorization="Bearer "+k;
-for(let i=0;i<2;i++){try{const r=await post(base+"/chat/completions",h,{model:$("#mn").value.trim()||pr[3],messages:[{role:"user",content:p+"\nResponde únicamente con el JSON, sin texto adicional."}],temperature:.4,max_tokens:2000});const t=r.choices[0].message.content;return JSON.parse(t.slice(t.indexOf("{"),t.lastIndexOf("}")+1))}catch(e){if(i||/^HTTP/.test(e.message))throw e}}};
+const ask=async m=>{const r=await post(base+"/chat/completions",h,{model:m,messages:[{role:"user",content:p+"\nResponde únicamente con el JSON, sin texto adicional."}],temperature:.4,max_tokens:2000});const t=r.choices[0].message.content;return JSON.parse(t.slice(t.indexOf("{"),t.lastIndexOf("}")+1))};
+const tryM=async m=>{for(let i=0;i<2;i++){try{return await ask(m)}catch(e){if(i||/^HTTP/.test(e.message))throw e}}};
+const m=$("#mn").value.trim()||pr[3];
+try{return await tryM(m)}catch(e){if(!/HTTP (404|400)/.test(e.message)||pr[0]!="gemini")throw e;
+const l=await post(base+"/models",h,null,"GET");let last=e;
+for(const c of pick((l.data||[]).map(x=>x.id)).filter(c=>c!=m).slice(0,5)){try{const r=await tryM(c);CF.m[CF.pre]=c;sv();$("#mn").value=c;return r}catch(e2){last=e2;if(!/HTTP (404|400|403)/.test(e2.message))throw e2}}throw last}};
 const ai=async(p,sc)=>{if(CF.mode=="api")return aiApi(p);if(CF.mode=="oa")return aiOa(p);const e=await loadLocal();
 const r=await e.chat.completions.create({messages:[{role:"user",content:p}],temperature:.4,max_tokens:900,response_format:sc?{type:"json_object",schema:JSON.stringify(sc)}:{type:"json_object"}});
 return JSON.parse(r.choices[0].message.content)};

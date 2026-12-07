@@ -2,10 +2,10 @@ const { app, BrowserWindow, session, ipcMain } = require("electron");
 const path = require("path");
 
 // Peticiones a servicios de IA hechas desde el proceso principal: sin problemas de CORS
-ipcMain.handle("llm", async (_e, { url, headers, body }) => {
+ipcMain.handle("llm", async (_e, { url, headers, body, method }) => {
   const u = new URL(url);
   if (!["http:", "https:"].includes(u.protocol)) throw new Error("URL no permitida");
-  const r = await fetch(url, { method: "POST", headers, body });
+  const r = await fetch(url, { method: method || "POST", headers, body });
   return { ok: r.ok, status: r.status, text: await r.text() };
 });
 
