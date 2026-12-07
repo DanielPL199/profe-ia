@@ -35,8 +35,7 @@ main{display:grid;grid-template-columns:240px 1fr;gap:12px;max-width:1000px;marg
 <div class="cfg">
 <label>Tu idioma<select id="nat"></select></label>
 <label>Quiero aprender<select id="tar"></select></label>
-<label>IA<select id="mode"><option value="oa">Servicio o servidor (Gemini, Groq, Ollama…)</option><option value="local">Gratis en este dispositivo (WebGPU)</option><option value="api">Anthropic (con clave)</option></select></label>
-<label id="pl">Proveedor<select id="pre"></select></label>
+<label>IA<select id="mode"></select></label>
 <label id="ul">Dirección<input type="text" id="url"></label>
 <label id="nl">Modelo de IA<input type="text" id="mn"></label>
 <label id="ml">Modelo<select id="mdl"><option value="lite">Ligero (~0,9 GB)</option><option value="mid">Equilibrado (~1,6 GB)</option><option value="pro">Potente (~2,5 GB)</option></select></label>
@@ -93,7 +92,7 @@ const PRE=[["gemini","Google Gemini (gratis con clave)","https://generativelangu
 ["oai","OpenAI","https://api.openai.com/v1","gpt-4o-mini",1],
 ["mis","Mistral","https://api.mistral.ai/v1","mistral-small-latest",1],
 ["cus","Otro servidor compatible con OpenAI","http://192.168.1.10:8080/v1","",0]];
-PRE.forEach(p=>{const o=E("option",0,p[1]);o.value=p[0];$("#pre").append(o)});
+[["local","Gratis (en tu dispositivo)"],["p:og","Off Grid AI (en tu PC)"],["api","Anthropic (con clave)"]].concat(PRE.filter(p=>p[0]!="og").map(p=>["p:"+p[0],p[1]])).forEach(([v,t])=>{const o=E("option",0,t);o.value=v;$("#mode").append(o)});
 let CF={mode:"oa",pre:"gemini",mdl:"mid",u:{},m:{},k:{}};
 try{Object.assign(CF,JSON.parse(localStorage.getItem("profecfg")||"{}"))}catch(e){}
 if(CF.m&&CF.m.gemini=="gemini-2.5-flash")delete CF.m.gemini;
@@ -105,11 +104,10 @@ if(CF.mode=="api"&&!k)t="Introduce tu clave de Anthropic para activar al profeso
 else if(CF.mode=="oa"){const p=PR();if(p[4]&&!k)t=p[0]=="gemini"?"Consigue gratis tu clave en aistudio.google.com/apikey (con tu cuenta de Google), pégala en «Clave» y empieza la clase.":"Introduce tu clave de "+p[1]+" en «Clave».";else if(!p[4])t="Necesitas ese servidor encendido y accesible desde este dispositivo."}
 else if(CF.mode=="local"&&!(ENG&&ENGID==MODELS[CF.mdl]))t="La primera vez se descarga el profesor (1–2,5 GB). Necesita un navegador con WebGPU.";
 note(t)};
-const ui=()=>{const oa=CF.mode=="oa",lo=CF.mode=="local",p=PR();$("#mode").value=CF.mode;$("#pre").value=CF.pre;$("#mdl").value=CF.mdl;
+const ui=()=>{const oa=CF.mode=="oa",lo=CF.mode=="local",p=PR();$("#mode").value=CF.mode=="oa"?"p:"+CF.pre:CF.mode;$("#mdl").value=CF.mdl;
 $("#url").value=CF.u[CF.pre]||p[2];$("#mn").value=CF.m[CF.pre]||p[3];$("#key").value=CF.k[kid()]||"";
-$("#pl").hidden=!oa;$("#ul").hidden=!oa;$("#nl").hidden=!oa;$("#ml").hidden=!lo;$("#kl").hidden=lo||(oa&&!p[4]&&CF.pre!="cus");kw()};
-$("#mode").onchange=$("#mdl").onchange=()=>{CF.mode=$("#mode").value;CF.mdl=$("#mdl").value;sv();ui()};
-$("#pre").onchange=()=>{CF.pre=$("#pre").value;sv();ui()};
+$("#ul").hidden=!oa;$("#nl").hidden=!oa;$("#ml").hidden=!lo;$("#kl").hidden=lo||(oa&&!p[4]&&CF.pre!="cus");kw()};
+$("#mode").onchange=$("#mdl").onchange=()=>{const v=$("#mode").value;if(v.startsWith("p:")){CF.mode="oa";CF.pre=v.slice(2)}else CF.mode=v;CF.mdl=$("#mdl").value;sv();ui()};
 $("#url").oninput=()=>{CF.u[CF.pre]=$("#url").value.trim();sv()};$("#mn").oninput=()=>{CF.m[CF.pre]=$("#mn").value.trim();sv()};
 $("#key").oninput=()=>{CF.k[kid()]=$("#key").value.trim();sv();kw()};ui();
 const aiApi=async p=>{const k=$("#key").value.trim();if(!k)throw 0;
