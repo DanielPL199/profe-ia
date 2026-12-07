@@ -42,8 +42,23 @@ jobs:
       - name: Permisos de micrófono
         run: sed -i 's#</manifest>#<uses-permission android:name="android.permission.RECORD_AUDIO"/><uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS"/><queries><intent><action android:name="android.speech.RecognitionService"/></intent></queries></manifest>#' android/app/src/main/AndroidManifest.xml
       - run: npx cap sync android
-      - run: ./gradlew assembleDebug
+      - name: Usar espejo de Maven (evita el error 429)
+        run: |
+          mkdir -p ~/.gradle/init.d
+          cat > ~/.gradle/init.d/mirror.gradle <<'EOF'
+          allprojects {
+            buildscript { repositories { maven { url 'https://maven-central.storage-download.googleapis.com/maven2/' } } }
+            repositories { maven { url 'https://maven-central.storage-download.googleapis.com/maven2/' } }
+          }
+          EOF
+      - name: Compilar APK (con reintentos)
         working-directory: android
+        run: |
+          for i in 1 2 3; do
+            ./gradlew assembleDebug --no-daemon && exit 0
+            echo "Fallo $i, reintentando en 60 s"; sleep 60
+          done
+          exit 1
       - uses: actions/upload-artifact@v4
         with:
           name: android-apk
