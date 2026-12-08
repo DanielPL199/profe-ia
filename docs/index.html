@@ -30,6 +30,8 @@ main{display:grid;grid-template-columns:240px 1fr;gap:12px;max-width:1000px;marg
 .bar{height:8px;border-radius:5px;background:var(--ac);margin:2px 0 8px}
 .slide{background:var(--soft);border-radius:14px;padding:16px;min-height:200px}.slide h3{margin:0 0 8px}.slide li{margin:4px 0}
 #warn{background:var(--soft);padding:8px 12px;border-radius:10px;font-size:14px;margin-bottom:10px}
+.sp{margin-top:4px;padding:2px 8px;font-size:14px}.b .x{white-space:pre-wrap}.doc{margin-top:10px}.doc table{border-collapse:collapse;width:100%}.doc td{border:1px solid var(--bd);padding:4px 8px;vertical-align:top}
+@media print{body *{visibility:hidden}#mt,#mt *{visibility:visible}#mt{position:absolute;left:0;top:0;width:100%}}
 </style></head><body>
 <header><h1>🎓 Profe IA</h1>
 <div class="cfg">
@@ -57,12 +59,13 @@ main{display:grid;grid-template-columns:240px 1fr;gap:12px;max-width:1000px;marg
 </aside>
 <section class="card">
 <div id="warn" hidden></div>
-<div class="tabs"><button data-t="chat" class="on">💬 Clase</button><button data-t="exam">📝 Examen</button><button data-t="vid">🎬 Vídeo-lección</button><button data-t="prog">📈 Progreso</button></div>
+<div class="tabs"><button data-t="chat" class="on">💬 Clase</button><button data-t="exam">📝 Examen</button><button data-t="vid">🎬 Vídeo-lección</button><button data-t="mat">📚 Material</button><button data-t="prog">📈 Progreso</button></div>
 
 <div class="pane on" id="p-chat">
 <div id="log"></div>
 <div class="row"><button id="mic" title="Hablar">🎤</button><input type="text" id="inp" placeholder="Escribe o habla con tu profe…"><button class="p" id="go">Enviar</button></div>
 <div class="row"><button id="start">▶ Empezar clase</button><button id="rep">🔁 Repasar mis puntos débiles</button></div>
+<div class="row"><button id="mm">📚 Material de esta clase</button><button id="tv">🔊 Probar voz</button></div>
 </div>
 
 <div class="pane" id="p-exam"><p class="mu">El examen se ajusta a tu nivel y a tus errores anteriores.</p><button class="p" id="mk">Generar examen</button><div id="ex"></div></div>
@@ -70,19 +73,23 @@ main{display:grid;grid-template-columns:240px 1fr;gap:12px;max-width:1000px;marg
 <div class="pane" id="p-vid"><div class="row"><input type="text" id="vt" placeholder="Tema (vacío = tu punto más débil)"><button class="p" id="mv">Crear vídeo-lección</button></div>
 <div id="vp" style="margin-top:10px"></div></div>
 
-<div class="pane" id="p-prog"><div id="pg"></div><button id="rs">Borrar progreso</button></div>
+<div class="pane" id="p-mat"><p class="mu">Guías de estudio con gramática, vocabulario, frases y ejercicios de lo que has trabajado en clase.</p><button class="p" id="mmk">Crear material de mi clase</button><div id="ml2" class="row" style="flex-wrap:wrap"></div><div id="mt" class="doc"></div></div>
+<div class="pane" id="p-prog"><div id="pg"></div><button id="rs">Borrar progreso de este idioma</button></div>
 </section></main>
 <script>
 const L={"Español":"es-ES","English":"en-US","Français":"fr-FR","Deutsch":"de-DE","Italiano":"it-IT","Português":"pt-PT","日本語":"ja-JP","中文":"zh-CN","한국어":"ko-KR","Русский":"ru-RU","العربية":"ar-SA","हिन्दी":"hi-IN","Nederlands":"nl-NL","Türkçe":"tr-TR","Polski":"pl-PL","Svenska":"sv-SE","Ελληνικά":"el-GR","עברית":"he-IL","Català":"ca-ES"};
 const $=s=>document.querySelector(s),E=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
-let S={hist:[],weak:{},level:"A1",exams:[]},SM=null,DI=null,busy=false,tok=0;
-try{const j=localStorage.getItem("profe");if(j)S=Object.assign(S,JSON.parse(j))}catch(e){}
-const save=()=>{try{localStorage.setItem("profe",JSON.stringify(S))}catch(e){}};
+const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+let SM=null,DI=null,busy=false,tok=0;
+const newP=()=>({hist:[],log:[],weak:{},level:"A1",exams:[],name:"",topics:[],vocab:[],sum:"",turns:0,docs:[]});
+let DB={langs:{}},S=newP(),CUR="English";
+try{const j=JSON.parse(localStorage.getItem("profe2")||"null");if(j&&j.langs)DB=j;else{const o=JSON.parse(localStorage.getItem("profe")||"null");if(o)DB.langs.English=o}}catch(e){}
 for(const k in L){["nat","tar"].forEach(i=>{const o=E("option",0,k);o.value=k;$("#"+i).append(o)})}
-$("#nat").value="Español";$("#tar").value="English";
+$("#nat").value=DB.n||"Español";$("#tar").value=DB.t||"English";CUR=$("#tar").value;S=Object.assign(newP(),DB.langs[CUR]||{});
 const N=()=>$("#nat").value,T=()=>$("#tar").value;
+const save=()=>{try{DB.langs[CUR]=S;DB.t=CUR;DB.n=N();localStorage.setItem("profe2",JSON.stringify(DB))}catch(e){}};
 const wk=()=>Object.entries(S.weak).filter(a=>a[1]>0).sort((a,b)=>b[1]-a[1]).slice(0,5).map(a=>a[0]);
-const st=t=>$("#st").textContent=t,lv=()=>$("#lv").textContent="Nivel: "+S.level;lv();
+const st=t=>$("#st").textContent=t,lv=()=>$("#lv").textContent="Nivel: "+S.level+(S.name?" · "+S.name:"");lv();
 let ENG=null,ENGID="",loading=null;const MODELS={lite:"Llama-3.2-1B-Instruct",mid:"Qwen2.5-1.5B-Instruct",pro:"Qwen2.5-3B-Instruct"};
 const PRE=[["gemini","Google Gemini (gratis con clave)","https://generativelanguage.googleapis.com/v1beta/openai","gemini-3.5-flash-lite",1],
 ["groq","Groq (gratis con clave)","https://api.groq.com/openai/v1","llama-3.3-70b-versatile",1],
@@ -111,10 +118,10 @@ $("#pt").value=CF.pt;$("#ul").hidden=!oa;$("#nl").hidden=!oa;$("#ml").hidden=!lo
 $("#mode").onchange=$("#mdl").onchange=()=>{const v=$("#mode").value;if(v.startsWith("p:")){CF.mode="oa";CF.pre=v.slice(2)}else CF.mode=v;CF.mdl=$("#mdl").value;sv();ui()};
 $("#url").oninput=()=>{CF.u[CF.pre]=$("#url").value.trim();sv()};$("#mn").oninput=()=>{CF.m[CF.pre]=$("#mn").value.trim();sv()};
 $("#key").oninput=()=>{CF.k[kid()]=$("#key").value.trim();sv();kw()};$("#pt").onchange=()=>{CF.pt=+$("#pt").value;sv()};ui();
-const aiApi=async p=>{const k=$("#key").value.trim();if(!k)throw 0;
-const r=await fetch("https://api.anthropic.com/v1/messages",{method:"POST",headers:{"content-type":"application/json","x-api-key":k,"anthropic-version":"2023-06-01","anthropic-dangerous-direct-browser-access":"true"},body:JSON.stringify({model:"claude-sonnet-5-5",max_tokens:1500,messages:[{role:"user",content:p}]})});
+const aiApi=async(p,big)=>{const k=$("#key").value.trim();if(!k)throw 0;
+const r=await fetch("https://api.anthropic.com/v1/messages",{method:"POST",headers:{"content-type":"application/json","x-api-key":k,"anthropic-version":"2023-06-01","anthropic-dangerous-direct-browser-access":"true"},body:JSON.stringify({model:"claude-sonnet-5-5",max_tokens:big?6000:2500,messages:[{role:"user",content:p}]})});
 if(!r.ok)throw new Error(r.status);const j=await r.json();const t=j.content.map(c=>c.text||"").join("");return JSON.parse(t.slice(t.indexOf("{"),t.lastIndexOf("}")+1))};
-const SCH={chat:{type:"object",properties:{explain:{type:"string"},target:{type:"string"},errors:{type:"array",items:{type:"string"}},level:{type:"string",enum:["A1","A2","B1","B2","C1","C2"]}},required:["explain","target","errors","level"]},
+const SCH={chat:{type:"object",properties:{explain:{type:"string"},target:{type:"string"},corrections:{type:"array",items:{type:"object",properties:{said:{type:"string"},right:{type:"string"},why:{type:"string"}},required:["said","right"]}},errors:{type:"array",items:{type:"string"}},vocab:{type:"array",items:{type:"object",properties:{w:{type:"string"},t:{type:"string"}},required:["w","t"]}},topic:{type:"string"},summary:{type:"string"},name:{type:"string"},level:{type:"string",enum:["A1","A2","B1","B2","C1","C2"]}},required:["explain","target","errors","level"]},
 exam:{type:"object",properties:{questions:{type:"array",items:{type:"object",properties:{q:{type:"string"},options:{type:"array",items:{type:"string"}},answer:{type:"integer"},topic:{type:"string"},why:{type:"string"}},required:["q","options","answer","topic","why"]}}},required:["questions"]},
 vid:{type:"object",properties:{title:{type:"string"},slides:{type:"array",items:{type:"object",properties:{title:{type:"string"},points:{type:"array",items:{type:"string"}},narration:{type:"string"}},required:["title","points","narration"]}}},required:["title","slides"]}};
 const dl=(p,t)=>{note(p>=1?"":"Preparando el profesor: "+Math.round(p*100)+"% · "+(t||""));if(p>=1)st("Listo para la clase")};
@@ -128,16 +135,16 @@ const post=async(u,h,b,m)=>{let c,t;const bd=b==null?undefined:JSON.stringify(b)
 if(c<200||c>=300)throw new Error("HTTP "+c+" "+String(t).slice(0,160));return JSON.parse(t)};
 const pick=ids=>{const v=i=>parseFloat((i.match(/gemini-(\d+(?:\.\d+)?)/)||[0,0])[1]);
 return ids.map(i=>String(i).replace(/^models\//,"")).filter(i=>/gemini/.test(i)&&/flash/.test(i)&&!/(tts|image|audio|live|embed|preview|exp|thinking|vision|robot|computer)/i.test(i)).sort((a,b)=>(/lite/.test(b)-/lite/.test(a))||v(b)-v(a))};
-const aiOa=async p=>{const pr=PR(),base=($("#url").value.trim()||pr[2]).replace(/\/$/,""),k=$("#key").value.trim();if(pr[4]&&!k)throw new Error("clave");
+const aiOa=async(p,big)=>{const pr=PR(),base=($("#url").value.trim()||pr[2]).replace(/\/$/,""),k=$("#key").value.trim();if(pr[4]&&!k)throw new Error("clave");
 const h={"content-type":"application/json"};if(k)h.authorization="Bearer "+k;
-const ask=async m=>{const r=await post(base+"/chat/completions",h,{model:m,messages:[{role:"user",content:p+"\nResponde únicamente con el JSON, sin texto adicional."}],temperature:.4,max_tokens:2000});const t=r.choices[0].message.content;return JSON.parse(t.slice(t.indexOf("{"),t.lastIndexOf("}")+1))};
+const ask=async m=>{const r=await post(base+"/chat/completions",h,{model:m,messages:[{role:"user",content:p+"\nResponde únicamente con el JSON, sin texto adicional."}],temperature:.4,max_tokens:big?7000:3000});const t=r.choices[0].message.content;return JSON.parse(t.slice(t.indexOf("{"),t.lastIndexOf("}")+1))};
 const tryM=async m=>{for(let i=0;i<2;i++){try{return await ask(m)}catch(e){if(i||/^HTTP/.test(e.message))throw e}}};
 const m=$("#mn").value.trim()||pr[3];
 try{return await tryM(m)}catch(e){if(!/HTTP (404|400)/.test(e.message)||pr[0]!="gemini")throw e;
 const l=await post(base+"/models",h,null,"GET");let last=e;
 for(const c of pick((l.data||[]).map(x=>x.id)).filter(c=>c!=m).slice(0,5)){try{const r=await tryM(c);CF.m[CF.pre]=c;sv();$("#mn").value=c;return r}catch(e2){last=e2;if(!/HTTP (404|400|403)/.test(e2.message))throw e2}}throw last}};
-const ai=async(p,sc)=>{if(CF.mode=="api")return aiApi(p);if(CF.mode=="oa")return aiOa(p);const e=await loadLocal();
-const r=await e.chat.completions.create({messages:[{role:"user",content:p}],temperature:.4,max_tokens:900,response_format:sc?{type:"json_object",schema:JSON.stringify(sc)}:{type:"json_object"}});
+const ai=async(p,sc,big)=>{if(CF.mode=="api")return aiApi(p,big);if(CF.mode=="oa")return aiOa(p,big);const e=await loadLocal();
+const r=await e.chat.completions.create({messages:[{role:"user",content:p}],temperature:.4,max_tokens:big?2500:1200,response_format:sc?{type:"json_object",schema:JSON.stringify(sc)}:{type:"json_object"}});
 return JSON.parse(r.choices[0].message.content)};
 const err=e=>{const m=(e&&e.message)||String(e);
 if(m=="webgpu")return "Este dispositivo no admite WebGPU (necesario para el modo en el dispositivo). Cambia «IA» a «Servicio o servidor» y elige Google Gemini (gratis con clave).";
@@ -146,74 +153,154 @@ if(/HTTP 4(00|01|03|04)/.test(m))return "El servicio rechazó la petición: revi
 if(/HTTP 429/.test(m))return "Has llegado al límite gratuito. Espera un minuto e inténtalo otra vez.";
 if(CF.mode=="oa")return "No consigo conectar con "+PR()[1]+". Comprueba la dirección, que el servidor esté encendido y tu conexión. ("+m.slice(0,120)+")";
 return "Error: "+m.slice(0,160)};
-document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>{document.querySelectorAll(".tabs button,.pane").forEach(x=>x.classList.remove("on"));b.classList.add("on");$("#p-"+b.dataset.t).classList.add("on");if(b.dataset.t=="prog")prog()});
+
+document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>{document.querySelectorAll(".tabs button,.pane").forEach(x=>x.classList.remove("on"));b.classList.add("on");$("#p-"+b.dataset.t).classList.add("on");if(b.dataset.t=="prog")prog();if(b.dataset.t=="mat")matList()});
 const talk=on=>$("#bot").classList.toggle("talk",on);
-function say(parts,my){if(!window.speechSynthesis||$("#vz").value=="0")return Promise.resolve();speechSynthesis.cancel();
-return parts.filter(p=>p[0]).reduce((pr,[t,l])=>pr.then(()=>my!=null&&my!=tok?0:new Promise(res=>{const u=new SpeechSynthesisUtterance(t);u.lang=L[l];const v=speechSynthesis.getVoices().find(v=>v.lang.replace("_","-").startsWith(L[l].slice(0,2)));if(v)u.voice=v;u.onstart=()=>talk(1);u.onend=u.onerror=()=>{talk(0);res()};speechSynthesis.speak(u)})),Promise.resolve())}
-function msg(cls,a,b,speak){const d=E("div","b "+cls);if(a)d.append(E("div","t",a));if(b)d.append(E("div","x",b));$("#log").append(d);$("#log").scrollTop=1e9;return d}
-async function send(t){t=t.trim();if(busy||!t)return;busy=true;$("#inp").value="";msg("me",t);S.hist.push("Alumno: "+t);st("Pensando…");
-const p=`Eres un profesor de idiomas paciente y motivador que da clase por conversación. Enseñas ${T()}. La lengua nativa del alumno es ${N()}. Nivel estimado: ${S.level}. Puntos débiles detectados: ${wk().join(", ")||"ninguno aún"}.
-Reglas: habla como un profesor real; adapta la dificultad (nivel bajo: casi todo explicado en ${N()} con frases cortas en ${T()}; nivel alto: casi todo en ${T()}); corrige con amabilidad los errores del alumno y explica la regla; propón mini-ejercicios y termina con UNA pregunta o tarea; máximo 70 palabras; refuerza los puntos débiles.
-Historial reciente:
-${S.hist.slice(-12).join("\n")}
-Responde SOLO JSON: {"explain":"texto en ${N()} (puede ir vacío)","target":"texto en ${T()}","errors":["tema gramatical o de vocabulario fallado, 2-4 palabras"],"level":"A1|A2|B1|B2|C1|C2"}`;
-try{const r=await ai(p,SCH.chat);S.hist.push("Profe: "+(r.explain||"")+" "+(r.target||""));(r.errors||[]).forEach(e=>S.weak[e]=(S.weak[e]||0)+1);if(r.level)S.level=r.level;save();lv();
-msg("",r.target,r.explain);st("Hablando…");await say([[r.explain,N()],[r.target,T()]]);}
+/* ---- Voz del profe ---- */
+const NTS=()=>{const C=window.Capacitor;return C&&C.isNativePlatform&&C.isNativePlatform()&&C.Plugins&&C.Plugins.TextToSpeech};
+let ttsW=0;const ttsErr=e=>{if(ttsW++)return;hint("No puedo hablar ("+e+"). Sube el volumen y, en Android, instala «Servicios de voz de Google» y la voz del idioma (Ajustes > Idioma > Salida de texto a voz).")};
+const chunks=t=>{const o=[];(String(t).replace(/\s+/g," ").match(/[^.!?:;]+[.!?:;]*/g)||[]).forEach(s=>{s=s.trim();while(s.length>170){let i=s.lastIndexOf(" ",170);if(i<40)i=170;o.push(s.slice(0,i));s=s.slice(i).trim()}if(s)o.push(s)});return o};
+const voiceFor=l=>{const v=speechSynthesis.getVoices(),c=L[l],f=c.slice(0,2);return v.find(x=>x.lang.replace("_","-")==c)||v.find(x=>x.lang.replace("_","-").startsWith(f))};
+async function sayOne(t,l){const P=NTS();
+if(P){talk(1);try{await P.speak({text:t,lang:L[l],rate:.9,pitch:1,volume:1,category:"playback"})}catch(e){ttsErr((e&&e.message)||"motor nativo")}talk(0);return}
+if(!window.speechSynthesis){ttsErr("este navegador no tiene voz");return}
+await new Promise(res=>{const u=new SpeechSynthesisUtterance(t);u.lang=L[l];u.rate=.92;const v=voiceFor(l);if(v)u.voice=v;
+const to=setTimeout(()=>{talk(0);res()},Math.max(6000,t.length*130));
+u.onstart=()=>talk(1);u.onend=()=>{clearTimeout(to);talk(0);res()};
+u.onerror=e=>{clearTimeout(to);talk(0);if(e.error!="canceled"&&e.error!="interrupted")ttsErr(e.error||"error");res()};
+try{speechSynthesis.speak(u)}catch(e){clearTimeout(to);ttsErr(e.message);res()}})}
+const stopSay=()=>{try{speechSynthesis.cancel()}catch(e){}try{const P=NTS();P&&P.stop()}catch(e){}talk(0)};
+async function say(parts,my){if($("#vz").value=="0")return;stopSay();await new Promise(r=>setTimeout(r,80));
+for(const [t,l] of parts){if(!t)continue;for(const c of chunks(t)){if(my!=null&&my!=tok)return;await sayOne(c,l)}}}
+/* ---- Chat y memoria ---- */
+function msg(cls,a,b){const d=E("div","b "+cls);if(a)d.append(E("div","t",a));if(b)d.append(E("div","x",b));$("#log").append(d);$("#log").scrollTop=1e9;return d}
+const rb=(d,x,y)=>{const b=E("button","sp","🔊");b.title="Escuchar";b.onclick=()=>say([[y,N()],[x,T()]]);d.append(b)};
+const sl=()=>{$("#start").textContent=S.turns?"▶ Continuar clase":"▶ Empezar clase"};
+const draw=()=>{$("#log").textContent="";if(!S.log.length)msg("","¡Hola! Soy tu profe.","Elige tu idioma y el que quieres aprender, y pulsa «Empezar clase». Puedes escribirme o hablarme con el micrófono.");
+else S.log.slice(-40).forEach(([c,a,b,e])=>{const d=msg(c,a,b);if(!c)rb(d,a,e||b)});sl()};
+const ctx=()=>`Alumno: ${S.name||"(aún no sé su nombre)"}. Nivel actual: ${S.level}. Intercambios de clase previos: ${S.turns}.
+Temas ya trabajados: ${S.topics.slice(-15).join("; ")||"ninguno"}.
+Resumen de lo trabajado: ${S.sum||"es la primera clase"}.
+Vocabulario aprendido: ${S.vocab.slice(-30).map(v=>v.w).join(", ")||"ninguno"}.
+Puntos débiles: ${wk().join(", ")||"ninguno"}.`;
+const aiR=async(p,sc,big,chk)=>{let le;for(let i=0;i<2;i++){try{const r=await ai(p+(i?"\nIMPORTANTE: responde SOLO con JSON válido y completo, sin texto extra.":""),sc,big);if(chk)chk(r);return r}catch(e){le=e;if(/^HTTP|clave|webgpu/.test(e.message))throw e}}throw le};
+async function send(t,sh){t=String(t).trim();if(busy||!t)return;busy=true;$("#inp").value="";if(sh!==false){msg("me",t);S.log.push(["me",t,""])}S.hist.push("Alumno: "+t);st("Pensando…");
+const p=`Eres un profesor de ${T()} real, paciente y motivador. Das clase por conversación a un alumno cuya lengua nativa es ${N()}.
+${ctx()}
+MÉTODO: tú diriges la clase. (1) Si la clase empieza o continúa: repasa en una frase lo anterior y presenta UN tema nuevo adecuado a su nivel que NO esté en los temas ya trabajados (A1: saludos, presentarse, números, familia, comida, rutina, verbos básicos; A2: pasado, futuro, compras, viajes; B1 o más: opiniones, condicionales, narración). (2) Explica en 2-3 frases con 2 ejemplos y propón UN ejercicio concreto. (3) Cuando el alumno responda: compara EXACTAMENTE lo que escribió con la forma correcta y corrige solo errores reales (ortografía, gramática, vocabulario) indicando lo que dijo y la forma correcta; si no hay errores, felicítale en una frase y avanza al siguiente paso o sube la dificultad. (4) No repitas reglas ya explicadas ni el mismo ejercicio; no inventes errores; no te despidas ni termines la conversación salvo que el alumno lo pida. (5) Cada 6 intercambios haz un mini-repaso. Con nivel bajo explica casi todo en ${N()}; al subir usa más ${T()}.
+"target" es SIEMPRE lo que tú le dices en ${T()} (pregunta o ejercicio), nunca la respuesta del alumno. Máximo 80 palabras en total.
+Conversación reciente:
+${S.hist.slice(-14).join("\n")}
+Responde SOLO JSON: {"explain":"texto en ${N()}","target":"texto en ${T()}","corrections":[{"said":"","right":"","why":""}],"errors":["tema del error, 2-4 palabras"],"vocab":[{"w":"palabra en ${T()}","t":"traducción en ${N()}"}],"topic":"tema que se trabaja ahora","summary":"resumen en 1-2 frases de todo lo trabajado hasta ahora","name":"nombre del alumno si lo ha dicho, si no vacío","level":"A1|A2|B1|B2|C1|C2"}`;
+try{const r=await aiR(p,SCH.chat,0,x=>{if(!x||!(x.explain||x.target))throw new Error("formato")});
+S.hist.push("Profe: "+(r.explain||"")+" "+(r.target||""));S.hist=S.hist.slice(-40);
+(r.errors||[]).forEach(e=>{if(e)S.weak[e]=(S.weak[e]||0)+1});
+(r.vocab||[]).forEach(v=>{if(v&&v.w&&!S.vocab.some(x=>x.w.toLowerCase()==String(v.w).toLowerCase()))S.vocab.push({w:String(v.w),t:String(v.t||"")})});S.vocab=S.vocab.slice(-300);
+if(r.topic&&!S.topics.includes(r.topic))S.topics.push(String(r.topic));S.topics=S.topics.slice(-40);
+if(r.summary)S.sum=String(r.summary).slice(0,500);if(r.name)S.name=String(r.name).slice(0,40);if(/^[ABC][12]$/.test(r.level||""))S.level=r.level;S.turns++;
+const cr=(r.corrections||[]).filter(c=>c&&c.said&&c.right).map(c=>"✏️ «"+c.said+"» → «"+c.right+"»"+(c.why?" ("+c.why+")":"")).join("\n");
+const ex=[cr,r.explain].filter(Boolean).join("\n");
+S.log.push(["",r.target||"",ex,r.explain||""]);S.log=S.log.slice(-80);save();lv();sl();
+const d=msg("",r.target,ex);rb(d,r.target,r.explain);st("Hablando…");await say([[r.explain,N()],[r.target,T()]])}
 catch(e){msg("","No pude conectar con la IA.",err(e))}
 st("Listo para la clase");busy=false}
 $("#go").onclick=()=>send($("#inp").value);$("#inp").onkeydown=e=>{if(e.key=="Enter")send($("#inp").value)};
-$("#start").onclick=()=>send(`Hola, quiero empezar mi clase de ${T()}. Evalúa mi nivel con una pregunta sencilla.`);
+$("#start").onclick=()=>send(S.turns?"Continúa la clase donde la dejamos: repasa brevemente lo anterior y sigue con el siguiente paso.":`Hola, quiero empezar mi primera clase de ${T()}. Evalúa mi nivel con una pregunta sencilla y planifica la lección.`);
 $("#rep").onclick=()=>send(wk().length?`Quiero repasar mis puntos débiles: ${wk().join(", ")}. Dame ejercicios.`:"Quiero practicar conversación libre.");
+$("#tv").onclick=()=>say([["Hola, soy tu profe. Si me oyes, la voz funciona.",N()]]);
+$("#mm").onclick=()=>{document.querySelector('[data-t="mat"]').click();mkMat()};
+$("#mmk").onclick=()=>mkMat();
+$("#tar").onchange=()=>{save();CUR=$("#tar").value;S=Object.assign(newP(),DB.langs[CUR]||{});lv();draw();matList()};
+$("#nat").onchange=save;
+const dd=s=>{let p;do{p=s;s=s.replace(/(^|\s)(\S+(?:\s+\S+){1,6})\s+\2(?=\s|$)/gi,"$1$2")}while(s!=p);return s};
+const mg=(a,b)=>{a=(a||"").trim();b=(b||"").trim();if(!b)return dd(a);if(!a)return dd(b);const A=a.toLowerCase(),B=b.toLowerCase();if(B.startsWith(A))return dd(b);if(A.includes(B))return dd(a);
+const aw=a.split(/\s+/),bw=b.split(/\s+/);for(let k=Math.min(aw.length,bw.length);k>0;k--){if(aw.slice(-k).join(" ").toLowerCase()==bw.slice(0,k).join(" ").toLowerCase())return dd(a+" "+bw.slice(k).join(" "))}return dd(a+" "+b)};
 let live=false,fin=null;const hint=t=>msg("","🎤",t);
 const micUI=on=>{live=on;$("#mic").textContent=on?"⏹":"🎤"};
 async function startMic(){
 const C=window.Capacitor,P=C&&C.isNativePlatform&&C.isNativePlatform()&&C.Plugins&&C.Plugins.SpeechRecognition,SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 try{speechSynthesis.cancel()}catch(e){}
 let buf="",part="",last=Date.now(),active=true,stopEng=()=>{},tm=null;
-const txt=()=>(buf+" "+part).trim(),show=()=>{$("#inp").value=txt()};
+const txt=()=>mg(buf,part),show=()=>{$("#inp").value=txt()};
 fin=ok=>{if(!active)return;active=false;clearInterval(tm);const t=txt();micUI(false);stopEng();$("#inp").value="";fin=null;if(ok&&t)send(t);else if(ok)hint("No te he oído. Pulsa 🎤 y habla cuando quieras.")};
 tm=setInterval(()=>{const p=+$("#pt").value*1000;if(p&&Date.now()-last>p)fin(true)},400);
 if(P){try{const av=await P.available();if(!av.available){fin(false);hint("Este móvil no tiene servicio de reconocimiento de voz. Instala o actualiza la app «Google» y los «Servicios de voz de Google».");return}
 const a=await P.requestPermissions();if(a.speechRecognition!=="granted"){fin(false);hint("Permite el micrófono a la app en los ajustes del móvil.");return}
 const o={language:L[T()],maxResults:1,partialResults:true,popup:false};
 const l1=await P.addListener("partialResults",d=>{const t=(d.matches||d.value||[])[0];if(t){part=t;last=Date.now();show()}});
-const l2=await P.addListener("listeningState",d=>{if(d.status!="stopped")return;if(part){buf+=(buf?" ":"")+part;part=""}show();if(active)setTimeout(()=>{if(active)P.start(o).catch(()=>{})},400)});
+const l2=await P.addListener("listeningState",d=>{if(d.status!="stopped")return;if(part){buf=mg(buf,part);part=""}show();if(active)setTimeout(()=>{if(active)P.start(o).catch(()=>{})},400)});
 stopEng=()=>{try{P.stop()}catch(e){}try{l1.remove();l2.remove()}catch(e){}};
 last=Date.now();micUI(true);await P.start(o)}
 catch(e){const m=(e&&(e.message||e.errorMessage))||JSON.stringify(e)||"";if(fin)fin(false);hint("No se pudo usar el micrófono: "+m+". Revisa el permiso y el servicio de voz de Google.")}return}
 if(SR&&!/Electron/.test(navigator.userAgent)){const rec=new SR(),done=new Set();rec.lang=L[T()];rec.continuous=true;rec.interimResults=true;
-rec.onresult=e=>{let it="";for(let i=e.resultIndex;i<e.results.length;i++){const r=e.results[i];if(r.isFinal){if(!done.has(i)){done.add(i);buf+=(buf?" ":"")+r[0].transcript.trim()}}else it+=r[0].transcript}part=it.trim();last=Date.now();show()};
-rec.onend=()=>{done.clear();if(active){if(part){buf+=(buf?" ":"")+part;part=""}try{rec.start()}catch(e){}}};
+rec.onresult=e=>{let it="";for(let i=e.resultIndex;i<e.results.length;i++){const r=e.results[i];if(r.isFinal){if(!done.has(i)){done.add(i);buf=mg(buf,r[0].transcript)}}else it+=r[0].transcript}part=it.trim();last=Date.now();show()};
+rec.onend=()=>{done.clear();if(active){if(part){buf=mg(buf,part);part=""}try{rec.start()}catch(e){}}};
 rec.onerror=e=>{if(e.error=="not-allowed"||e.error=="service-not-allowed"){fin&&fin(false);hint("Permite el micrófono para esta página en el navegador.")}else if(e.error=="network"||e.error=="audio-capture"){fin&&fin(false);hint("El micrófono falló ("+e.error+"). Comprueba la conexión y el micrófono.")}};
 stopEng=()=>{try{rec.stop()}catch(e){}};last=Date.now();micUI(true);try{rec.start()}catch(e){fin(false);hint("No se pudo iniciar el micrófono.")}return}
 fin(false);hint("Este programa no admite reconocimiento de voz. Usa la versión web instalada desde Chrome o Edge, o escribe tu mensaje.")}
 $("#mic").onclick=()=>{if(live&&fin)fin(true);else if(!live)startMic()};
-/* Examen */
-$("#mk").onclick=async()=>{const o=$("#ex");o.textContent="Generando examen…";
-try{const r=await ai(`Genera un examen de ${T()} para un alumno de nivel ${S.level} cuya lengua nativa es ${N()}. Refuerza estos puntos débiles: ${wk().join(", ")||"ninguno"}. 6 preguntas tipo test (gramática, vocabulario, comprensión), enunciados en ${T()}, 4 opciones. SOLO JSON: {"questions":[{"q":"","options":["","","",""],"answer":0,"topic":"","why":"explicación breve en ${N()}"}]}`,SCH.exam);
-o.textContent="";r.questions.forEach((q,i)=>{const d=E("div","q");d.append(E("b",0,(i+1)+". "+q.q));q.options.forEach((x,j)=>{const l=E("label");const i2=E("input");i2.type="radio";i2.name="q"+i;i2.value=j;l.append(i2,E("span",0,x));d.append(l)});const w=E("div","mu");w.id="w"+i;d.append(w);o.append(d)});
-const b=E("button","p","Corregir");b.onclick=()=>{let ok=0;r.questions.forEach((q,i)=>{const c=document.querySelector(`input[name=q${i}]:checked`),w=$("#w"+i),good=c&&+c.value==q.answer;w.className=good?"good":"bad";w.textContent=(good?"✔ Correcto. ":"✘ Respuesta: "+q.options[q.answer]+". ")+q.why;if(good){ok++;if(S.weak[q.topic])S.weak[q.topic]--}else S.weak[q.topic]=(S.weak[q.topic]||0)+1});
-S.exams.push({n:ok,t:r.questions.length,l:T(),d:new Date().toLocaleDateString()});save();b.disabled=true;o.append(E("h3",0,`Nota: ${ok}/${r.questions.length}`));say([[`Has sacado ${ok} de ${r.questions.length}.`,N()]])};o.append(b)}
+
+/* ---- Examen ---- */
+const normQ=q=>{const o=(q.options||q.opciones||q.choices||[]).map(String);let a=q.answer!==undefined?q.answer:(q.respuesta!==undefined?q.respuesta:q.correct);
+if(typeof a=="string"){const t=a.trim(),i=o.findIndex(x=>x.trim().toLowerCase()==t.toLowerCase());a=i>=0?i:(/^[a-d]$/i.test(t)?t.toLowerCase().charCodeAt(0)-97:parseInt(t)||0)}
+a=Math.max(0,Math.min(o.length-1,+a||0));return{q:String(q.q||q.question||q.pregunta||""),options:o,answer:a,topic:String(q.topic||q.tema||"general"),why:String(q.why||q.explicacion||q.explanation||"")}};
+$("#mk").onclick=async()=>{const o=$("#ex");o.textContent="Generando examen… (puede tardar unos segundos)";
+try{const r=await aiR(`Genera un examen de ${T()} para un alumno de nivel ${S.level} cuya lengua nativa es ${N()}.
+${ctx()}
+Basa las preguntas en lo trabajado (temas y vocabulario) y refuerza los puntos débiles. 6 preguntas de opción múltiple (gramática, vocabulario, comprensión), enunciados en ${T()}, 4 opciones cada una y solo UNA correcta. Explicaciones breves en ${N()}.
+SOLO JSON: {"questions":[{"q":"","options":["","","",""],"answer":0,"topic":"","why":""}]} ("answer" es el índice 0-3 de la opción correcta)`,SCH.exam,1,x=>{x.questions=(x.questions||x.preguntas||[]).map(normQ).filter(q=>q.q&&q.options.length>=2);if(!x.questions.length)throw new Error("formato")});
+o.textContent="";r.questions.forEach((q,i)=>{const d=E("div","q");d.append(E("b",0,(i+1)+". "+q.q));q.options.forEach((x,j)=>{const l=E("label"),i2=E("input");i2.type="radio";i2.name="q"+i;i2.value=j;l.append(i2,E("span",0,x));d.append(l)});const w=E("div","mu");w.id="w"+i;d.append(w);o.append(d)});
+const b=E("button","p","Corregir");b.onclick=()=>{let ok=0;r.questions.forEach((q,i)=>{const c=document.querySelector("input[name=q"+i+"]:checked"),w=$("#w"+i),good=c&&+c.value==q.answer;w.className=good?"good":"bad";w.textContent=(good?"✔ Correcto. ":"✘ Respuesta: "+q.options[q.answer]+". ")+q.why;if(good){ok++;if(S.weak[q.topic])S.weak[q.topic]--}else S.weak[q.topic]=(S.weak[q.topic]||0)+1});
+S.exams.push({n:ok,t:r.questions.length,l:T(),d:new Date().toLocaleDateString()});save();b.disabled=true;o.append(E("h3",0,"Nota: "+ok+"/"+r.questions.length));say([["Has sacado "+ok+" de "+r.questions.length+".",N()]])};o.append(b)}
 catch(e){o.textContent="No se pudo generar el examen. "+err(e)}};
-/* Vídeo-lección */
-$("#mv").onclick=async()=>{const o=$("#vp"),tp=$("#vt").value.trim()||wk()[0]||"saludos y presentaciones";o.textContent="Preparando vídeo-lección…";
-try{const r=await ai(`Crea una vídeo-lección de ${T()} (nivel ${S.level}, alumno nativo de ${N()}) sobre: ${tp}. 5 diapositivas. SOLO JSON: {"title":"","slides":[{"title":"","points":["frase en ${T()} — traducción en ${N()}"],"narration":"explicación del profesor en ${N()}, 2-3 frases con ejemplos"}]}`,SCH.vid);
-let i=0;o.textContent="";const h=E("h3",0,r.title),sl=E("div","slide"),c=E("div","row");o.append(h,sl,c);
-const show=async(play)=>{tok++;const my=tok;const s=r.slides[i];sl.textContent="";sl.append(E("h3",0,`${i+1}/${r.slides.length} · ${s.title}`));const u=E("ul");s.points.forEach(p=>u.append(E("li",0,p)));sl.append(u,E("p","mu",s.narration));
-if(play){await say([[s.narration,N()],[s.points[0].split("—")[0],T()]],my);if(my==tok&&i<r.slides.length-1){i++;show(true)}}};
+/* ---- Vídeo-lección ---- */
+$("#mv").onclick=async()=>{const o=$("#vp"),tp=$("#vt").value.trim()||wk()[0]||S.topics[S.topics.length-1]||"saludos y presentaciones";o.textContent="Preparando vídeo-lección…";
+try{const r=await aiR(`Crea una vídeo-lección de ${T()} (nivel ${S.level}, alumno nativo de ${N()}) sobre: ${tp}.
+${ctx()}
+5 diapositivas: introducción, regla clave, ejemplos, práctica guiada y resumen. SOLO JSON: {"title":"","slides":[{"title":"","points":["frase en ${T()} — traducción en ${N()}"],"narration":"explicación del profesor en ${N()}, 2-3 frases"}]}`,SCH.vid,1,x=>{x.slides=(x.slides||x.diapositivas||[]).filter(s=>s&&s.title);if(!x.slides.length)throw new Error("formato");x.slides.forEach(s=>{s.points=(s.points||s.puntos||[]).map(String);s.narration=s.narration||s.narracion||""})});
+let i=0;o.textContent="";const h=E("h3",0,r.title||tp),sd=E("div","slide"),c=E("div","row");o.append(h,sd,c);
+const show=async play=>{tok++;const my=tok;const s=r.slides[i];sd.textContent="";sd.append(E("h3",0,(i+1)+"/"+r.slides.length+" · "+s.title));const u=E("ul");s.points.forEach(p=>u.append(E("li",0,p)));sd.append(u,E("p","mu",s.narration));
+if(play){const tg=s.points.slice(0,2).map(p=>p.split(/[—–]/)[0]).join(". ");await say([[s.narration,N()],[tg,T()]],my);if(my==tok&&i<r.slides.length-1){i++;show(true)}}};
 const mk=(t,f)=>{const b=E("button",0,t);b.onclick=f;c.append(b)};
 mk("⏮",()=>{i=Math.max(0,i-1);show(false)});const pl=E("button","p","▶ Reproducir");pl.onclick=()=>show(true);c.append(pl);
-mk("⏸",()=>{tok++;speechSynthesis.cancel();talk(0)});mk("⏭",()=>{i=Math.min(r.slides.length-1,i+1);show(false)});show(false)}
+mk("⏸",()=>{tok++;stopSay()});mk("⏭",()=>{i=Math.min(r.slides.length-1,i+1);show(false)});show(false)}
 catch(e){o.textContent="No se pudo crear la lección. "+err(e)}};
-/* Progreso */
-function prog(){const o=$("#pg");o.textContent="";o.append(E("h3",0,"Nivel estimado: "+S.level));
+/* ---- Material de apoyo ---- */
+const A_=x=>Array.isArray(x)?x:[];
+const matHTML=m=>{let h="<h2>"+esc(m.title)+"</h2><p>"+esc(m.summary)+"</p>";
+if(A_(m.grammar).length)h+="<h3>Gramática</h3>"+A_(m.grammar).map(g=>"<p><b>"+esc(g.rule)+"</b><br>"+esc(g.explanation)+"</p><ul>"+A_(g.examples).map(x=>"<li>"+esc(x)+"</li>").join("")+"</ul>").join("");
+if(A_(m.vocab).length)h+="<h3>Vocabulario</h3><table>"+A_(m.vocab).map(v=>"<tr><td><b>"+esc(v.w)+"</b></td><td>"+esc(v.t)+"</td><td>"+esc(v.ex)+"</td></tr>").join("")+"</table>";
+if(A_(m.phrases).length)h+="<h3>Frases útiles</h3><ul>"+A_(m.phrases).map(x=>"<li>"+esc(x)+"</li>").join("")+"</ul>";
+if(A_(m.exercises).length)h+="<h3>Ejercicios</h3><ol>"+A_(m.exercises).map(x=>"<li>"+esc(x.q)+"</li>").join("")+"</ol><h3>Soluciones</h3><ol>"+A_(m.exercises).map(x=>"<li>"+esc(x.a)+"</li>").join("")+"</ol>";
+if(A_(m.tips).length)h+="<h3>Consejos</h3><ul>"+A_(m.tips).map(x=>"<li>"+esc(x)+"</li>").join("")+"</ul>";return h};
+const dlDoc=m=>{const t=$("#mt").innerText;if(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform()&&navigator.share){navigator.share({title:m.title,text:t}).catch(()=>{});return}
+try{const h="<!doctype html><meta charset=utf-8><title>"+esc(m.title)+"</title><style>body{font:16px/1.5 system-ui;max-width:760px;margin:24px auto;padding:0 16px}table{border-collapse:collapse}td{border:1px solid #ccc;padding:4px 8px}</style>"+matHTML(m);
+const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([h],{type:"text/html"}));a.download=String(m.title||"material").replace(/[^\w]+/g,"-")+".html";document.body.append(a);a.click();a.remove()}catch(e){hint("No se pudo descargar. Usa «Copiar».")}};
+function showMat(m){const o=$("#mt");o.textContent="";const bar=E("div","row");bar.style.flexWrap="wrap";
+const mk=(t,f)=>{const b=E("button",0,t);b.onclick=f;bar.append(b)};
+mk("🔊 Escuchar resumen",()=>say([[m.summary,N()]]));
+mk("📋 Copiar",()=>{const t=$("#md").innerText;try{navigator.clipboard.writeText(t).then(()=>hint("Material copiado."))}catch(e){hint("No se pudo copiar.")}});
+mk("⬇ Descargar / compartir",()=>dlDoc(m));mk("🖨 Imprimir",()=>{try{window.print()}catch(e){}});
+const d=E("div");d.id="md";d.innerHTML=matHTML(m);o.append(bar,d)}
+function matList(){const o=$("#ml2");o.textContent="";(S.docs||[]).forEach(m=>{const b=E("button",0,"📄 "+m.title+" ("+m.date+")");b.onclick=()=>showMat(m);o.append(b)})}
+async function mkMat(){const o=$("#mt");o.textContent="Preparando tu material de apoyo…";
+try{const m=await aiR(`Crea una guía de estudio en ${N()} para aprender ${T()} (nivel ${S.level}).
+${ctx()}
+Cubre los temas trabajados y los puntos débiles; incluye ejercicios con sus soluciones. SOLO JSON: {"title":"","summary":"resumen de la lección en ${N()}","grammar":[{"rule":"","explanation":"en ${N()}","examples":["ejemplo en ${T()} — traducción en ${N()}"]}],"vocab":[{"w":"palabra en ${T()}","t":"traducción en ${N()}","ex":"frase de ejemplo en ${T()}"}],"phrases":["frase útil en ${T()} — traducción en ${N()}"],"exercises":[{"q":"ejercicio","a":"solución"}],"tips":["consejo de estudio o pronunciación en ${N()}"]}`,0,1,x=>{if(!x||!x.title||!(A_(x.grammar).length||A_(x.vocab).length))throw new Error("formato")});
+m.date=new Date().toLocaleDateString();S.docs=[m].concat(S.docs||[]).slice(0,10);save();showMat(m);matList()}
+catch(e){o.textContent="No se pudo crear el material. "+err(e)}}
+/* ---- Progreso ---- */
+function prog(){const o=$("#pg");o.textContent="";o.append(E("h3",0,"Nivel estimado: "+S.level+(S.name?" · "+S.name:"")));
+o.append(E("p","mu","Idioma: "+T()+" · Intercambios de clase: "+S.turns+" · Vocabulario: "+S.vocab.length+" palabras · Materiales: "+(S.docs||[]).length));
+if(S.sum)o.append(E("p",0,"📌 "+S.sum));
+if(S.topics.length){o.append(E("b",0,"Temas trabajados"));o.append(E("p","mu",S.topics.slice(-12).join(" · ")))}
+if(S.vocab.length){o.append(E("b",0,"Últimas palabras"));o.append(E("p","mu",S.vocab.slice(-15).map(v=>v.w+" = "+v.t).join(" · ")))}
 o.append(E("b",0,"Puntos débiles"));const w=Object.entries(S.weak).filter(a=>a[1]>0).sort((a,b)=>b[1]-a[1]);
 if(!w.length)o.append(E("p","mu","Aún no hay datos. Habla con tu profe o haz un examen."));
 w.slice(0,8).forEach(([k,v])=>{o.append(E("div",0,k+" ("+v+")"));const b=E("div","bar");b.style.width=Math.min(100,v*20)+"%";o.append(b)});
-o.append(E("b",0,"Exámenes"));S.exams.slice(-6).reverse().forEach(e=>o.append(E("div","mu",`${e.d} · ${e.l}: ${e.n}/${e.t}`)));
-o.append(E("p","mu",`Mensajes en clase: ${S.hist.length}`))}
-$("#rs").onclick=()=>{S={hist:[],weak:{},level:"A1",exams:[]};save();lv();prog();$("#log").textContent=""};
+o.append(E("b",0,"Exámenes"));S.exams.slice(-6).reverse().forEach(e=>o.append(E("div","mu",e.d+" · "+e.l+": "+e.n+"/"+e.t)))}
+$("#rs").onclick=()=>{S=newP();save();lv();draw();prog();matList()};
 if(window.speechSynthesis)speechSynthesis.getVoices();
-msg("","¡Hola! Soy tu profe.","Elige tu idioma y el que quieres aprender, y pulsa «Empezar clase». Puedes escribirme o hablarme con el micrófono.");
+draw();matList();
 if("serviceWorker" in navigator&&/^https?:/.test(location.protocol)&&!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform()))navigator.serviceWorker.register("sw.js").catch(()=>{});
 </script></body></html>
