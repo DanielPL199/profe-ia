@@ -162,7 +162,7 @@ let ttsW=0;const ttsErr=e=>{if(ttsW++)return;hint("No puedo hablar ("+e+"). Sube
 const chunks=t=>{const o=[];(String(t).replace(/\s+/g," ").match(/[^.!?:;]+[.!?:;]*/g)||[]).forEach(s=>{s=s.trim();while(s.length>170){let i=s.lastIndexOf(" ",170);if(i<40)i=170;o.push(s.slice(0,i));s=s.slice(i).trim()}if(s)o.push(s)});return o};
 const voiceFor=l=>{const v=speechSynthesis.getVoices(),c=L[l],f=c.slice(0,2);return v.find(x=>x.lang.replace("_","-")==c)||v.find(x=>x.lang.replace("_","-").startsWith(f))};
 async function sayOne(t,l){const P=NTS();
-if(P){talk(1);try{await P.speak({text:t,lang:L[l],rate:.9,pitch:1,volume:1,category:"playback"})}catch(e){ttsErr((e&&e.message)||"motor nativo")}talk(0);return}
+if(P){talk(1);try{await P.speak({text:t,lang:L[l],rate:.9,pitch:1,volume:1,category:"ambient"})}catch(e){ttsErr((e&&e.message)||"motor nativo")}talk(0);return}
 if(!window.speechSynthesis){ttsErr("este navegador no tiene voz");return}
 await new Promise(res=>{const u=new SpeechSynthesisUtterance(t);u.lang=L[l];u.rate=.92;const v=voiceFor(l);if(v)u.voice=v;
 const to=setTimeout(()=>{talk(0);res()},Math.max(6000,t.length*130));
