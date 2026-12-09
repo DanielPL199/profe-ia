@@ -40,3 +40,11 @@ npm install && npx cap add ios && npx cap sync ios && npx cap open ios
 - **Instaladores sin firmar:** Windows mostrará SmartScreen y macOS pedirá abrir con clic derecho > Abrir. Firmarlos requiere certificados de pago.
 - **APK de depuración:** se instala directamente. Para Google Play hay que generar una versión firmada.
 - **Seguridad:** no subas tu clave API al repositorio; cada usuario introduce la suya.
+
+## Qué incluye
+- Ruta de aprendizaje por niveles A1–C2 con unidades, seguimiento de lecciones y progreso por habilidad.
+- Prueba de nivel inicial, test de unidad, examen para subir de nivel y simulacro con formato inspirado en exámenes oficiales (Cambridge, DELF/DALF, Goethe, JLPT, etc.). Son orientativos y no emiten certificados.
+- Práctica de escucha (audios), dictado, pronunciación y tarjetas de vocabulario con repaso espaciado.
+- Vídeo-lecciones narradas y material de estudio descargable.
+- Compatible con muchos proveedores de IA (Gemini, Groq, OpenRouter, OpenAI, Mistral, DeepSeek, xAI, Together, Cerebras, Ollama, LM Studio, Anthropic…).
+- Seguridad: ver `SECURITY.md`.
