@@ -64,13 +64,14 @@ textarea{font:inherit;color:var(--tx);background:var(--cd);border:1px solid var(
 <ellipse id="mouth" cx="100" cy="142" rx="22" ry="6" fill="var(--tx)"/>
 <path d="M60 168 h80 l14 30 h-108z" fill="var(--ac)"/>
 </svg>
-<p id="lv">Nivel: A1</p><p id="lv2" class="mu"></p><p id="st">Listo para la clase</p>
+<p id="lv">Nivel: A1</p><p id="lv2" class="mu"></p><label class="mu" style="display:block;font-size:13px">Estudiar nivel<select id="lvq"></select></label><p id="st">Listo para la clase</p>
 </aside>
 <section class="card">
 <div id="warn" hidden></div>
 <div class="tabs"><button data-t="chat" class="on">💬 Clase</button><button data-t="plan">🗺 Ruta</button><button data-t="exam">📝 Examen</button><button data-t="prac">🎧 Práctica</button><button data-t="vid">🎬 Vídeo</button><button data-t="mat">📚 Material</button><button data-t="prog">📈 Progreso</button></div>
 
 <div class="pane on" id="p-chat">
+<div id="nb" class="pre" hidden></div>
 <div id="log"></div>
 <div class="row"><button id="mic" title="Hablar">🎤</button><input type="text" id="inp" placeholder="Escribe o habla con tu profe…"><button class="p" id="go">Enviar</button></div>
 <div class="row"><button id="start">▶ Empezar clase</button><button id="rep">🔁 Repasar mis puntos débiles</button></div>
@@ -78,7 +79,7 @@ textarea{font:inherit;color:var(--tx);background:var(--cd);border:1px solid var(
 </div>
 
 <div class="pane" id="p-plan"><div id="pl2"></div></div>
-<div class="pane" id="p-exam"><p class="mu">Mide tu progreso: test de unidad, prueba de nivel inicial, examen para subir de nivel y simulacro con formato de examen oficial. Los simulacros son orientativos: no sustituyen al examen oficial ni emiten certificados.</p><div class="row"><select id="xm"><option value="unit">Test de la unidad actual</option><option value="place">Prueba de nivel inicial</option><option value="level">Examen para subir de nivel</option><option value="mock">Simulacro con formato oficial</option></select><button class="p" id="mk">Empezar</button></div><div id="ex"></div></div>
+<div class="pane" id="p-exam"><p class="mu">Mide tu progreso: test de unidad, prueba de nivel inicial, examen para subir de nivel y simulacro con formato de examen oficial. Los simulacros son orientativos: no sustituyen al examen oficial ni emiten certificados.</p><div class="row"><select id="xm"><option value="unit">Test de la unidad actual</option><option value="place">Prueba de nivel rápida (18 preguntas)</option><option value="place2">Prueba de nivel completa (30 preguntas)</option><option value="level">Examen para subir de nivel</option><option value="mock">Simulacro con formato oficial</option></select><button class="p" id="mk">Empezar</button></div><div id="ex"></div></div>
 <div class="pane" id="p-prac"><p class="mu">Entrena escucha, dictado, pronunciación y vocabulario.</p><div class="row"><select id="pm"><option value="listen">Comprensión auditiva (audio)</option><option value="dict">Dictado</option><option value="pron">Pronunciación</option><option value="voc">Vocabulario (tarjetas)</option></select><button class="p" id="pk">Empezar</button></div><div id="pal" class="row" style="flex-wrap:wrap"></div><div id="pa"></div></div>
 <div class="pane" id="p-vid"><div class="row"><input type="text" id="vt" placeholder="Tema (vacío = tu punto más débil)"><button class="p" id="mv">Crear vídeo-lección</button></div>
 <div id="vp" style="margin-top:10px"></div></div>
@@ -91,7 +92,7 @@ const L={"Español":"es-ES","English":"en-US","Français":"fr-FR","Deutsch":"de-
 const $=s=>document.querySelector(s),E=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
 const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 let SM=null,DI=null,busy=false,tok=0;
-const newP=()=>({hist:[],log:[],weak:{},level:"A1",acc:"",exams:[],name:"",topics:[],vocab:[],sum:"",turns:0,docs:[],units:{},cur:"",sk:{},mocks:[],lessons:[],days:[],min:0,last:0,audios:[],placed:false});
+const newP=()=>({hist:[],log:[],weak:{},level:"A1",acc:"",exams:[],name:"",topics:[],vocab:[],sum:"",turns:0,docs:[],units:{},cur:"",sk:{},mocks:[],lessons:[],days:[],min:0,last:0,audios:[],placed:false,decl:false,rec:[]});
 let DB={langs:{}},S=newP(),CUR="English";
 try{const j=JSON.parse(localStorage.getItem("profe2")||"null");if(j&&j.langs)DB=j;else{const o=JSON.parse(localStorage.getItem("profe")||"null");if(o)DB.langs.English=o}}catch(e){}
 for(const k in L){["nat","tar"].forEach(i=>{const o=E("option",0,k);o.value=k;$("#"+i).append(o)})}
@@ -99,7 +100,7 @@ $("#nat").value=DB.n||"Español";$("#tar").value=DB.t||"English";CUR=$("#tar").v
 const N=()=>$("#nat").value,T=()=>$("#tar").value;
 const save=()=>{try{DB.langs[CUR]=S;DB.t=CUR;DB.n=N();localStorage.setItem("profe2",JSON.stringify(DB))}catch(e){}};
 const wk=()=>Object.entries(S.weak).filter(a=>a[1]>0).sort((a,b)=>b[1]-a[1]).slice(0,5).map(a=>a[0]);
-const st=t=>$("#st").textContent=t,lv=()=>{$("#lv").textContent="Nivel: "+(S.acc||"Pre-A1")+" · estudias "+S.level+(S.name?" · "+S.name:"");try{$("#lv2").textContent=lvTxt()}catch(e){}};lv();
+const st=t=>$("#st").textContent=t,lv=()=>{$("#lv").textContent="Nivel: "+(S.acc||"Pre-A1")+(S.decl?" (declarado)":"")+" · estudias "+S.level+(S.name?" · "+S.name:"");try{$("#lv2").textContent=lvTxt();$("#lvq").value=S.level}catch(e){}};lv();
 let ENG=null,ENGID="",loading=null;const MODELS={lite:"Llama-3.2-1B-Instruct",mid:"Qwen2.5-1.5B-Instruct",pro:"Qwen2.5-3B-Instruct"};
 const PRE=[["gemini","Google Gemini (gratis con clave)","https://generativelanguage.googleapis.com/v1beta/openai","gemini-3.5-flash-lite",1],
 ["groq","Groq (gratis con clave)","https://api.groq.com/openai/v1","llama-3.3-70b-versatile",1],
@@ -194,13 +195,14 @@ function msg(cls,a,b){const d=E("div","b "+cls);if(a)d.append(E("div","t",a));if
 const rb=(d,x,y)=>{const b=E("button","sp","🔊");b.title="Escuchar";b.onclick=()=>say([[y,N()],[x,T()]]);d.append(b)};
 const sl=()=>{$("#start").textContent=S.turns?"▶ Continuar clase":"▶ Empezar clase"};
 const draw=()=>{$("#log").textContent="";if(!S.log.length)msg("","¡Hola! Soy tu profe.","Elige tu idioma y el que quieres aprender, y pulsa «Empezar clase». Puedes escribirme o hablarme con el micrófono.");
-else S.log.slice(-40).forEach(([c,a,b,e])=>{const d=msg(c,a,b);if(!c)rb(d,a,e||b)});sl()};
+else S.log.slice(-40).forEach(([c,a,b,e])=>{const d=msg(c,a,b);if(!c)rb(d,a,e||b)});sl();try{nb()}catch(e){}};
 const ctx=()=>`Alumno: ${S.name||"(aún no sé su nombre)"}. Nivel actual: ${S.level}. Intercambios de clase previos: ${S.turns}.
 Unidad actual del plan: ${curTitle()}.
 Temas ya trabajados: ${S.topics.slice(-15).join("; ")||"ninguno"}.
 Resumen de lo trabajado: ${S.sum||"es la primera clase"}.
 Vocabulario aprendido: ${S.vocab.slice(-30).map(v=>v.w).join(", ")||"ninguno"}.
-Puntos débiles: ${wk().join(", ")||"ninguno"}.`;
+Puntos débiles: ${wk().join(", ")||"ninguno"}.
+Ritmo del alumno: ${pace()}`;
 const aiR=async(p,sc,big,chk)=>{let le;for(let i=0;i<2;i++){try{const r=await ai(p+(i?"\nIMPORTANTE: responde SOLO con JSON válido y completo, sin texto extra.":""),sc,big);if(chk)chk(r);return r}catch(e){le=e;if(/^HTTP|clave|webgpu/.test(e.message))throw e}}throw le};
 const Q=[];
 async function send(t,sh){t=String(t).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g,"").trim().slice(0,1500);if(!t)return;if(busy){Q.push([t,sh]);$("#inp").value="";st("Mensaje en cola…");return}busy=true;stopSay();touch();$("#inp").value="";if(sh!==false){msg("me",t);S.log.push(["me",t,""])}S.hist.push("Alumno: "+t);st("Pensando…");
@@ -219,8 +221,8 @@ if(r.topic&&!S.topics.includes(r.topic))S.topics.push(String(r.topic));S.topics=
 if(r.summary)S.sum=String(r.summary).slice(0,500);if(r.name)S.name=String(r.name).slice(0,40);S.turns++;{const u=curUnit();if(u){const o=S.units[u.id]||(S.units[u.id]={st:"prog",turns:0});o.turns=(o.turns||0)+1;if(o.st!="done")o.st="prog"}}
 const cr=(r.corrections||[]).filter(c=>c&&c.said&&c.right).map(c=>"✏️ «"+c.said+"» → «"+c.right+"»"+(c.why?" ("+c.why+")":"")).join("\n");
 const ex=[cr,r.explain].filter(Boolean).join("\n");
-S.log.push(["",r.target||"",ex,r.explain||""]);S.log=S.log.slice(-80);save();lv();sl();
-const d=msg("",r.target,ex);rb(d,r.target,r.explain);busy=false;st("Hablando…");if(S.turns>1)sk("gram",cr?55:100);
+S.log.push(["",r.target||"",ex,r.explain||""]);S.log=S.log.slice(-80);save();lv();sl();nb();
+const d=msg("",r.target,ex);rb(d,r.target,r.explain);busy=false;st("Hablando…");if(S.turns>1)sk("gram",cr?55:100);{const u=curUnit(),z=u&&S.units[u.id];if(z&&!cr)z.good=(z.good||0)+1;S.rec=(S.rec||[]).concat([!cr]).slice(-8);save();if(z&&z.st!="done"&&(z.good||0)>=5){const b=E("button","sp","🏁 ¡Ya dominas esta unidad! Haz el test para avanzar");b.onclick=()=>{tab("exam");$("#xm").value="unit";$("#mk").click()};d.append(b)}}
 if(!Q.length){try{await say([[r.explain,N()],[r.target,T()]])}catch(e){}if($("#hf").checked&&!busy&&!Q.length&&!live)setTimeout(()=>{if(!busy&&!live)startMic()},400)}}
 catch(e){busy=false;msg("","No pude conectar con la IA.",err(e))}
 if(!busy){st("Listo para la clase");if(Q.length){const n=Q.shift();setTimeout(()=>send(n[0],n[1]),0)}}}
@@ -333,7 +335,7 @@ const tab=t=>document.querySelector('.tabs [data-t="'+t+'"]').click();
 function plan(){const o=$("#pl2");o.textContent="";const us=unitsOf(S.level),dn=doneN(S.level);curUnit();
 o.append(E("h3",0,"Estudias el nivel "+S.level+" · "+boardOf(S.level)));
 const b=E("div","bar");b.style.width=(us.length?dn/us.length*100:0)+"%";o.append(b,E("p","mu","Unidades completadas: "+dn+"/"+us.length+" · Preparación estimada para el examen: "+ready()+"%"));
-if(!S.placed)o.append(E("p",0,"👉 Haz primero la «Prueba de nivel inicial» (pestaña Examen) para colocarte en tu nivel real."));
+levelControls(o);
 us.forEach(u=>{const r=E("div","row"),z=S.units[u.id]||{},ic=z.st=="done"?"✅":(u.id==S.cur?"▶":"○");r.style.alignItems="center";const t=E("span",0,ic+" "+u.t+(z.score!=null?" · "+z.score+"%":""));t.style.flex="1";
 const a=E("button",0,"Estudiar");a.onclick=()=>{S.cur=u.id;save();lv();tab("chat");send("Empecemos la unidad: "+u.t+". Preséntamela y propón el primer ejercicio.")};
 const q=E("button",0,"Test");q.onclick=()=>{S.cur=u.id;save();tab("exam");$("#xm").value="unit";$("#mk").click()};r.append(t,a,q);o.append(r)});
@@ -383,17 +385,21 @@ ${ctx()}
 items(o,q,pct=>{const z=S.units[u.id]||(S.units[u.id]={st:"prog",turns:0});z.score=pct;
 if(pct>=70){z.st="done";S.cur="";curUnit();o.append(E("h3","good","✅ Unidad completada ("+pct+"%)"));say([["¡Unidad completada!",N()]])}else o.append(E("h3","bad","Nota "+pct+"%: repasa la unidad y vuelve a intentarlo (hace falta un 70%)."));
 logL(u.t,pct);save();lv()})}catch(e){o.textContent="No se pudo generar el test. "+err(e)}}
-async function placement(){const o=xr();o.textContent="Preparando la prueba de nivel…";
-try{const q=await genMcq(`PRUEBA DE NIVEL INICIAL de ${T()} (alumno con lengua nativa ${N()}). Crea 15 preguntas de opción múltiple de dificultad creciente: 3 de nivel A1, 3 de A2, 3 de B1, 3 de B2 y 3 de C1, en ese orden. Enunciados en ${T()}, 4 opciones, solo UNA correcta, explicación breve en ${N()}. SOLO JSON: {"questions":[{"lvl":"A1","q":"","options":["","","",""],"answer":0,"topic":"","why":""}]} ("answer" = índice 0-3)`,15,"Prueba de nivel inicial","gram");
-q.forEach((x,i)=>{if(!LV.includes(x.lvl))x.lvl=LV[Math.min(4,Math.floor(i/3))]});
-items(o,q,(pct,res)=>{let acc="",ok=true;for(const L_ of LV.slice(0,5)){const r=res.filter(x=>x.it.lvl==L_),c=r.reduce((a,b)=>a+b.sc,0);if(ok&&r.length&&c>=Math.ceil(r.length*2/3))acc=L_;else ok=false}
-S.acc=acc;S.level=acc?LV[Math.min(5,LV.indexOf(acc)+1)]:"A1";S.placed=true;S.cur="";curUnit();logL("Prueba de nivel inicial",pct);save();lv();
-o.append(E("h3","good","Nivel acreditado: "+(acc||"Pre-A1")+" ("+pct+"%)"),E("p",0,"Empiezas a estudiar el nivel "+S.level+". Meta recomendada: "+boardOf(S.level)+"."));say([["Tu nivel es "+(acc||"principiante")+".",N()]])})}catch(e){o.textContent="No se pudo preparar la prueba. "+err(e)}}
-async function levelTest(){const o=xr(),lv_=S.level;o.textContent="Preparando el examen de nivel "+lv_+"…";
+async function placement(per){per=per||3;const o=xr(),grp=[["A1","A2","B1"],["B2","C1","C2"]],q=[];
+try{for(let g=0;g<2;g++){o.textContent="Preparando la prueba de nivel ("+(g+1)+"/2)…";const [a,b,c]=grp[g];
+const x=await genMcq(`PRUEBA DE NIVEL INICIAL de ${T()} (alumno con lengua nativa ${N()}). Crea ${per*3} preguntas de opción múltiple: ${per} de nivel ${a}, ${per} de nivel ${b} y ${per} de nivel ${c}, en ese orden y con dificultad creciente. Enunciados en ${T()}, 4 opciones, solo UNA correcta, explicación breve en ${N()}. SOLO JSON: {"questions":[{"lvl":"${a}","q":"","options":["","","",""],"answer":0,"topic":"","why":""}]} ("answer" = índice 0-3; "lvl" = nivel de la pregunta)`,per*3,"","gram");
+x.forEach((y,i)=>{if(!grp[g].includes(y.lvl))y.lvl=grp[g][Math.min(2,Math.floor(i/per))]});q.push(...x)}
+q.forEach((y,i)=>{y.sec=i?"":"Prueba de nivel inicial"});
+items(o,q,(pct,res)=>{let acc="",ok=true;const rows=[];
+for(const L_ of LV){const r=res.filter(x=>x.it.lvl==L_),c=r.reduce((a,b)=>a+b.sc,0);if(!r.length)continue;const pass=c>=Math.ceil(r.length*2/3);rows.push(L_+": "+c+"/"+r.length+(pass?" ✔":" ✘"));if(ok&&pass)acc=L_;else ok=false}
+S.acc=acc;S.level=acc?LV[Math.min(5,LV.indexOf(acc)+1)]:"A1";S.placed=true;S.decl=false;S.cur="";curUnit();logL("Prueba de nivel inicial",pct);save();lv();nb();
+o.append(E("h3","good","Nivel acreditado: "+(acc||"Pre-A1")+" ("+pct+"%)"),E("p","mu",rows.join(" · ")),E("p",0,"Empiezas a estudiar el nivel "+S.level+". Meta recomendada: "+boardOf(S.level)+"."));say([["Tu nivel es "+(acc||"principiante")+".",N()]])})}
+catch(e){o.textContent="No se pudo preparar la prueba. "+err(e)}}
+async function levelTest(tl){const o=xr(),lv_=tl||S.level;o.textContent="Preparando el examen de nivel "+lv_+"…";
 try{const q=await genMcq(`Genera un examen de nivel ${lv_} de ${T()} (formato inspirado en ${boardOf(lv_)}) para un alumno con lengua nativa ${N()}.
 ${ctx()}
 10 preguntas de opción múltiple que midan gramática, vocabulario y comprensión del nivel ${lv_}, enunciados en ${T()}, 4 opciones, solo UNA correcta, explicación breve en ${N()}. SOLO JSON: {"questions":[{"q":"","options":["","","",""],"answer":0,"topic":"","why":""}]} ("answer" = índice 0-3)`,10,"Examen de nivel "+lv_,"gram");
-items(o,q,pct=>{logL("Examen de nivel "+lv_,pct);if(pct>=75){S.acc=lv_;if(lv_!="C2")S.level=LV[LV.indexOf(lv_)+1];S.cur="";curUnit();o.append(E("h3","good","🎉 ¡Nivel "+lv_+" superado ("+pct+"%)!"),E("p",0,lv_=="C2"?"Has completado todos los niveles.":"Ahora estudias el nivel "+S.level+". Meta: "+boardOf(S.level)+"."));say([["¡Enhorabuena, has superado el nivel!",N()]])}
+items(o,q,pct=>{logL("Examen de nivel "+lv_,pct);if(pct>=75){if(LV.indexOf(lv_)>=LV.indexOf(S.acc||"A0")){S.acc=lv_;S.decl=false;S.placed=true;S.level=lv_!="C2"?LV[LV.indexOf(lv_)+1]:"C2"}S.cur="";curUnit();nb();o.append(E("h3","good","🎉 ¡Nivel "+lv_+" superado ("+pct+"%)!"),E("p",0,lv_=="C2"?"Has completado todos los niveles.":"Ahora estudias el nivel "+S.level+". Meta: "+boardOf(S.level)+"."));say([["¡Enhorabuena, has superado el nivel!",N()]])}
 else o.append(E("h3","bad","Nota "+pct+"%: hace falta un 75% para subir de nivel."),E("p",0,"Completa las unidades pendientes y repasa tus puntos débiles."));save();lv()})}catch(e){o.textContent="No se pudo generar el examen. "+err(e)}}
 async function runMock(){const o=xr(),lv_=S.level,bd=boardOf(lv_),W={A1:60,A2:100,B1:170,B2:250,C1:320,C2:400}[lv_],M={A1:25,A2:50,B1:100,B2:150,C1:200,C2:250}[lv_];
 const base="nivel "+lv_+" de "+T()+", formato inspirado en "+bd+", para un alumno con lengua nativa "+N();
@@ -415,7 +421,7 @@ E("p","mu","Simulacro orientativo con formato inspirado en "+bd+". No es un exam
 if(fail.length)o.append(E("p","mu","Secciones no generadas: "+fail.join(", ")+"."));
 S.mocks.push({d:new Date().toLocaleDateString(),lvl:lv_,pct,secs});S.mocks=S.mocks.slice(-12);logL("Simulacro "+lv_,pct);save();lv()});
 o.prepend(E("p","mu","Formato inspirado en "+bd+". Haz todas las secciones y pulsa «Corregir» al final."))}
-$("#mk").onclick=()=>{const f={unit:unitTest,place:placement,level:levelTest,mock:runMock}[$("#xm").value];if(f)f()};
+$("#mk").onclick=()=>{const f={unit:unitTest,place:()=>placement(3),place2:()=>placement(5),level:()=>levelTest(),mock:runMock}[$("#xm").value];if(f)f()};
 /* ======== Práctica: escucha, dictado, pronunciación, vocabulario ======== */
 const sentGen=async n=>(await aiR(`Crea ${n} frases en ${T()} de nivel ${S.level} sobre «${curTitle()}», naturales y útiles, de 4 a 12 palabras. SOLO JSON: {"sentences":[{"t":"frase en ${T()}","n":"traducción en ${N()}"}]}`,0,1,x=>{x.sentences=A_(x.sentences||x.frases).map(s=>typeof s=="string"?{t:s,n:""}:{t:String(s.t||s.text||""),n:String(s.n||s.translation||"")}).filter(s=>s.t);if(x.sentences.length<2)throw new Error("formato")})).sentences;
 function audList(){const o=$("#pal");if(!o)return;o.textContent="";(S.audios||[]).forEach(a=>{const b=E("button",0,"▶ "+a.title+" ("+a.d+")");b.onclick=()=>playScript(a.script);o.append(b)})}
@@ -439,7 +445,7 @@ const row=E("div","row");row.append(b1,b2,ok,no);card.append(E("p","mu",(i+1)+"/
 $("#pk").onclick=async()=>{const o=$("#pa"),m=$("#pm").value;o.textContent="Preparando…";try{await ({listen:prListen,dict:prDict,pron:prPron,voc:prVoc}[m])(o)}catch(e){o.textContent="No se pudo preparar la práctica. "+err(e)}};
 /* ======== Progreso ======== */
 function prog(){const o=$("#pg");o.textContent="";
-o.append(E("h3",0,"Nivel acreditado: "+(S.acc||"Pre-A1")+" · Estudiando: "+S.level+(S.name?" · "+S.name:"")));
+o.append(E("h3",0,"Nivel acreditado: "+(S.acc||"Pre-A1")+(S.decl?" (declarado)":"")+" · Estudiando: "+S.level+(S.name?" · "+S.name:"")));
 const us=unitsOf(S.level),dn=doneN(S.level),rd=ready();
 o.append(E("p","mu","Meta: "+boardOf(S.level)+" · Preparación estimada: "+rd+"%"));let bb=E("div","bar");bb.style.width=rd+"%";o.append(bb);
 o.append(E("p","mu","Idioma: "+T()+" · Unidades: "+dn+"/"+us.length+" · Racha: "+streak()+" días · Estudio: "+Math.round(S.min||0)+" min · Vocabulario: "+S.vocab.length+" palabras"));
@@ -474,6 +480,27 @@ try{const l=await post(base+"/models",h,null,"GET"),ids=A_(l.data).map(x=>String
 if(ids.length&&!ids.includes($("#mn").value.trim())){const pk=CF.pre=="gemini"?(pick(ids)[0]||ids[0]):ids[0];$("#mn").value=pk;CF.m[CF.pre]=pk;sv()}$("#sm").textContent="Modelos disponibles: "+ids.length+". Elegido: "+$("#mn").value}catch(e){$("#sm").textContent="No se pudo obtener la lista: "+err(e)}};
 if(LOCKED)$("#lock").hidden=false;
 secUI();audList();lv();
+
+/* ======== Elegir nivel, prueba de nivel y ritmo ======== */
+const pace=()=>{const r=S.rec||[];if(r.length<3)return "aún hay pocos datos: empieza en el nivel indicado y ajusta rápido según sus respuestas.";const ok=r.filter(Boolean).length/r.length;return Math.round(ok*100)+"% de turnos recientes sin errores. "+(ok>=.75?"El alumno va muy bien: sube la dificultad con frases más largas y estructuras nuevas, usa más "+T()+" y avanza de subtema sin repetir lo básico.":ok<=.4?"Simplifica y refuerza con más ejemplos antes de avanzar.":"Mantén el ritmo y varía los ejercicios.")};
+function chooseLevel(l){const i=LV.indexOf(l);if(i<0)return;S.level=l;S.acc=i>0?LV[i-1]:"";S.decl=true;S.cur="";curUnit();S.rec=[];save();lv();nb();if($("#p-plan").classList.contains("on"))plan()}
+function levelControls(o){const c=E("div","pre");
+if(!S.placed&&!S.decl)c.append(E("p",0,"👋 ¿En qué nivel empiezas? Haz la prueba de nivel o elige el tuyo."));
+const r=E("div","row");r.style.flexWrap="wrap";r.style.alignItems="center";
+const t1=E("button","p","📝 Prueba de nivel rápida");t1.onclick=()=>{tab("exam");$("#xm").value="place";$("#mk").click()};
+const t2=E("button",0,"📋 Prueba completa");t2.onclick=()=>{tab("exam");$("#xm").value="place2";$("#mk").click()};
+const s1=E("select");LV.forEach(l=>{const op=E("option",0,l);op.value=l;s1.append(op)});s1.value=S.level;
+const b1=E("button",0,"🎚 Estudiar este nivel");b1.onclick=()=>chooseLevel(s1.value);
+const s2=E("select");LV.forEach(l=>{const op=E("option",0,"Examen "+l);op.value=l;s2.append(op)});s2.value=S.level;
+const b2=E("button",0,"🎓 Hacer ese examen de nivel");b2.onclick=()=>{tab("exam");levelTest(s2.value)};
+r.append(t1,t2,s1,b1,s2,b2);c.append(r);
+c.append(E("p","mu",S.decl?"Has elegido tu nivel. Haz la prueba para confirmarlo.":"Si apruebas el examen de un nivel (75%), lo acreditas y pasas al siguiente."));o.append(c)}
+function nb(){const b=$("#nb");if(S.placed||S.decl||S.turns>0){b.hidden=true;return}b.hidden=false;b.textContent="";b.append(E("p",0,"👋 ¿Cuál es tu nivel de "+T()+"? Si no eliges, empezarás desde cero (A1)."));const r=E("div","row");r.style.flexWrap="wrap";
+const a=E("button","p","📝 Hacer prueba de nivel");a.onclick=()=>{tab("exam");$("#xm").value="place";$("#mk").click()};
+const c=E("button",0,"🎚 Elegir mi nivel");c.onclick=()=>tab("plan");r.append(a,c);b.append(r)}
+LV.forEach(l=>{const o=E("option",0,l);o.value=l;$("#lvq").append(o)});
+$("#lvq").onchange=()=>chooseLevel($("#lvq").value);
+nb();lv();
 
 if(window.speechSynthesis)speechSynthesis.getVoices();
 draw();matList();

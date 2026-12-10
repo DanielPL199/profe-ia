@@ -1,6 +1,6 @@
 {
   "name": "profe-ia",
-  "version": "1.6.0",
+  "version": "1.7.0",
   "description": "Profesor de idiomas con IA: clases por voz y texto, exámenes y refuerzo",
   "main": "electron/main.js",
   "author": "DanielPL199 <cerrito_199@hotmail.com>",
