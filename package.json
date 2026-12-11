@@ -40,7 +40,7 @@
     "@capacitor/core": "^6.1.0",
     "@capacitor/ios": "^6.1.0",
     "electron": "^33.0.0",
-    "electron-builder": "^25.0.0",
+    "electron-builder": "^26.18.0",
     "@capacitor-community/speech-recognition": "^6.0.0",
     "@capacitor-community/text-to-speech": "^5.1.0"
   }
