@@ -64,7 +64,7 @@ textarea{font:inherit;color:var(--tx);background:var(--cd);border:1px solid var(
 <ellipse id="mouth" cx="100" cy="142" rx="22" ry="6" fill="var(--tx)"/>
 <path d="M60 168 h80 l14 30 h-108z" fill="var(--ac)"/>
 </svg>
-<p id="lv">Nivel: A1</p><p id="lv2" class="mu"></p><label class="mu" style="display:block;font-size:13px">Estudiar nivel<select id="lvq"></select></label><p id="st">Listo para la clase</p>
+<p id="lv">Nivel: A1</p><p id="lv2" class="mu"></p><label class="mu" style="display:block;font-size:13px">Estudiar nivel<select id="lvq"></select></label><p class="mu" style="font-size:12px;margin-top:8px">Versión 1.7.1</p><p id="st">Listo para la clase</p>
 </aside>
 <section class="card">
 <div id="warn" hidden></div>
@@ -227,7 +227,7 @@ if(!Q.length){try{await say([[r.explain,N()],[r.target,T()]])}catch(e){}if($("#h
 catch(e){busy=false;msg("","No pude conectar con la IA.",err(e))}
 if(!busy){st("Listo para la clase");if(Q.length){const n=Q.shift();setTimeout(()=>send(n[0],n[1]),0)}}}
 $("#go").onclick=()=>send($("#inp").value);$("#inp").onkeydown=e=>{if(e.key=="Enter")send($("#inp").value)};
-$("#start").onclick=()=>send(S.turns?"Continúa la clase donde la dejamos: repasa brevemente lo anterior y sigue con el siguiente paso.":`Hola, quiero empezar mi primera clase de ${T()}. Empieza con la unidad actual: ${curTitle()}.`);
+$("#start").onclick=()=>(!S.placed&&!S.decl&&!S.turns)?nb():send(S.turns?"Continúa la clase donde la dejamos: repasa brevemente lo anterior y sigue con el siguiente paso.":`Hola, quiero empezar mi primera clase de ${T()}. Empieza con la unidad actual: ${curTitle()}.`);
 $("#rep").onclick=()=>send(wk().length?`Quiero repasar mis puntos débiles: ${wk().join(", ")}. Dame ejercicios.`:"Quiero practicar conversación libre.");
 $("#tv").onclick=()=>say([["Hola, soy tu profe. Si me oyes, la voz funciona.",N()]]);
 $("#mm").onclick=()=>{document.querySelector('[data-t="mat"]').click();mkMat()};
@@ -495,10 +495,18 @@ const s2=E("select");LV.forEach(l=>{const op=E("option",0,"Examen "+l);op.value=
 const b2=E("button",0,"🎓 Hacer ese examen de nivel");b2.onclick=()=>{tab("exam");levelTest(s2.value)};
 r.append(t1,t2,s1,b1,s2,b2);c.append(r);
 c.append(E("p","mu",S.decl?"Has elegido tu nivel. Haz la prueba para confirmarlo.":"Si apruebas el examen de un nivel (75%), lo acreditas y pasas al siguiente."));o.append(c)}
-function nb(){const b=$("#nb");if(S.placed||S.decl||S.turns>0){b.hidden=true;return}b.hidden=false;b.textContent="";b.append(E("p",0,"👋 ¿Cuál es tu nivel de "+T()+"? Si no eliges, empezarás desde cero (A1)."));const r=E("div","row");r.style.flexWrap="wrap";
-const a=E("button","p","📝 Hacer prueba de nivel");a.onclick=()=>{tab("exam");$("#xm").value="place";$("#mk").click()};
-const c=E("button",0,"🎚 Elegir mi nivel");c.onclick=()=>tab("plan");r.append(a,c);b.append(r)}
-LV.forEach(l=>{const o=E("option",0,l);o.value=l;$("#lvq").append(o)});
+const LD={A1:"principiante",A2:"básico",B1:"intermedio",B2:"intermedio alto",C1:"avanzado",C2:"dominio"};
+function nb(){const b=$("#nb");if(S.placed||S.decl){b.hidden=true;return}b.hidden=false;b.textContent="";
+b.append(E("h3",0,"🎚 ¿Desde qué nivel quieres empezar en "+T()+"?"));
+const r=E("div","row");r.style.flexWrap="wrap";r.style.alignItems="center";
+const s1=E("select");LV.forEach(l=>{const o=E("option",0,l+" · "+LD[l]);o.value=l;s1.append(o)});
+const g=E("button","p","▶ Empezar desde este nivel");g.onclick=()=>{const l=s1.value;chooseLevel(l);send("Empecemos la clase en mi nivel "+l+": "+curTitle()+". Preséntame la unidad y propón el primer ejercicio.")};
+r.append(s1,g);b.append(r);
+const r2=E("div","row");r2.style.flexWrap="wrap";
+const a=E("button",0,"📝 No sé mi nivel: hacer la prueba");a.onclick=()=>{tab("exam");$("#xm").value="place";$("#mk").click()};
+const c=E("button",0,"🌱 Empezar desde cero (A1)");c.onclick=()=>{chooseLevel("A1");send("Hola, quiero empezar desde cero. "+curTitle()+".")};
+r2.append(a,c);b.append(r2)}
+LV.forEach(l=>{const o=E("option",0,l+" · "+LD[l]);o.value=l;$("#lvq").append(o)});
 $("#lvq").onchange=()=>chooseLevel($("#lvq").value);
 nb();lv();
 
