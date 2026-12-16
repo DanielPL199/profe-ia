@@ -48,3 +48,8 @@ npm install && npx cap add ios && npx cap sync ios && npx cap open ios
 - Vídeo-lecciones narradas y material de estudio descargable.
 - Compatible con muchos proveedores de IA (Gemini, Groq, OpenRouter, OpenAI, Mistral, DeepSeek, xAI, Together, Cerebras, Ollama, LM Studio, Anthropic…).
 - Seguridad: ver `SECURITY.md`.
+
+## Todas las materias y OpenMAIC
+- Además de idiomas, puedes estudiar matemáticas, física, química, biología, historia, programación, economía… o escribir cualquier otra materia. La IA genera el temario por niveles, y hay tests, simulacros, problemas, audios explicativos y tarjetas de conceptos.
+- **OpenMAIC** (https://github.com/THU-MAIC/OpenMAIC) genera aulas interactivas con diapositivas, cuestionarios, simulaciones y profesores de IA. En la pestaña *Material* puedes pedir un aula de tu unidad actual a un servidor OpenMAIC (el público https://open.maic.chat o el tuyo, p. ej. http://localhost:3000). Profe IA solo se conecta a su API; no incluye su código. OpenMAIC usa licencia AGPL-3.0.
+- Si el servidor no permite la conexión desde la app (por ejemplo desde la web, por CORS), Profe IA te da el texto preparado y el enlace para hacerlo a mano.

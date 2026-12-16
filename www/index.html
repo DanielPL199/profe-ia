@@ -35,10 +35,11 @@ main{display:grid;grid-template-columns:240px 1fr;gap:12px;max-width:1000px;marg
 @media print{body *{visibility:hidden}#mt,#mt *{visibility:visible}#mt{position:absolute;left:0;top:0;width:100%}}
 textarea{font:inherit;color:var(--tx);background:var(--cd);border:1px solid var(--bd);border-radius:10px;padding:8px 10px}summary{cursor:pointer;font-weight:600}
 .pre{white-space:pre-wrap;background:var(--soft);padding:8px;border-radius:10px}#lock{position:fixed;inset:0;z-index:50;background:var(--bg);display:grid;place-items:center;padding:16px}#lock .card{max-width:360px;width:100%}
+a.btn{display:inline-block;padding:8px 10px;border:1px solid var(--bd);border-radius:10px;color:var(--tx);text-decoration:none;background:var(--cd);margin:4px 4px 0 0}
 </style></head><body>
 <div id="lock" hidden><div class="card"><h2>🔒 Profe IA</h2><p class="mu">Introduce la contraseña que protege tus claves.</p><input type="password" id="lp" autocomplete="current-password"><div class="row"><button class="p" id="lk">Desbloquear</button><button id="lf">Olvidé la contraseña</button></div><p class="bad" id="le"></p></div></div>
 <header><h1>🎓 Profe IA</h1>
-<div class="cfg"><label>Tu idioma<select id="nat"></select></label><label>Quiero aprender<select id="tar"></select></label></div></header>
+<div class="cfg"><label>Tu idioma<select id="nat"></select></label><label>Quiero aprender o estudiar<select id="tar"></select></label><label id="csr" hidden>Materia<input type="text" id="cs" maxlength="60" placeholder="p. ej. Astronomía"></label></div></header>
 <details id="cfgd" class="card" style="max-width:1000px;margin:0 auto 12px"><summary>⚙ Ajustes: IA, voz y seguridad</summary>
 <div class="cfg" style="margin-top:8px">
 <label>IA<select id="mode"></select></label>
@@ -51,6 +52,7 @@ textarea{font:inherit;color:var(--tx);background:var(--cd);border:1px solid var(
 <label>Velocidad de voz<select id="vr"><option value="0.7">Lenta</option><option value="0.9">Normal</option><option value="1.1">Rápida</option></select></label>
 <label>Tiempo para pensar<select id="pt"><option value="5">5 s</option><option value="10">10 s</option><option value="15">15 s</option><option value="30">30 s</option><option value="0">Hasta pulsar ⏹</option></select></label>
 <label style="flex-direction:row;align-items:center;gap:6px"><input type="checkbox" id="hf"> Conversación por voz (manos libres)</label>
+<label>Servidor OpenMAIC<input type="text" id="om" placeholder="https://open.maic.chat"></label>
 </div>
 <div class="row" style="flex-wrap:wrap;margin-top:8px"><button id="pw">🔒 Proteger claves con contraseña</button><button id="ex1">⬇ Copia de seguridad</button><button id="imb">⬆ Restaurar copia</button><input type="file" id="im" accept=".json" hidden><button id="wp">🗑 Borrar todos mis datos</button></div>
 <div id="sm" class="mu" style="margin-top:6px"></div></details>
@@ -64,7 +66,7 @@ textarea{font:inherit;color:var(--tx);background:var(--cd);border:1px solid var(
 <ellipse id="mouth" cx="100" cy="142" rx="22" ry="6" fill="var(--tx)"/>
 <path d="M60 168 h80 l14 30 h-108z" fill="var(--ac)"/>
 </svg>
-<p id="lv">Nivel: A1</p><p id="lv2" class="mu"></p><label class="mu" style="display:block;font-size:13px">Estudiar nivel<select id="lvq"></select></label><p class="mu" style="font-size:12px;margin-top:8px">Versión 1.7.1</p><p id="st">Listo para la clase</p>
+<p id="lv">Nivel: A1</p><p id="lv2" class="mu"></p><label class="mu" style="display:block;font-size:13px">Estudiar nivel<select id="lvq"></select></label><p class="mu" style="font-size:12px;margin-top:8px">Versión 1.8.0</p><p id="st">Listo para la clase</p>
 </aside>
 <section class="card">
 <div id="warn" hidden></div>
@@ -84,7 +86,8 @@ textarea{font:inherit;color:var(--tx);background:var(--cd);border:1px solid var(
 <div class="pane" id="p-vid"><div class="row"><input type="text" id="vt" placeholder="Tema (vacío = tu punto más débil)"><button class="p" id="mv">Crear vídeo-lección</button></div>
 <div id="vp" style="margin-top:10px"></div></div>
 
-<div class="pane" id="p-mat"><p class="mu">Guías de estudio con gramática, vocabulario, frases y ejercicios de lo que has trabajado en clase.</p><button class="p" id="mmk">Crear material de mi clase</button><div id="ml2" class="row" style="flex-wrap:wrap"></div><div id="mt" class="doc"></div></div>
+<div class="pane" id="p-mat"><div class="pre" id="omx"><b>🏫 Aula interactiva con OpenMAIC</b><p class="mu">Genera con OpenMAIC una clase interactiva (diapositivas, cuestionarios, simulaciones y profesores de IA) sobre tu unidad actual. Necesita un servidor OpenMAIC (el público o el tuyo, indicado en Ajustes).</p><div class="row" style="flex-wrap:wrap"><button class="p" id="omg">Generar aula interactiva de esta unidad</button><a class="btn" id="omo" target="_blank" rel="noopener noreferrer">🌐 Abrir OpenMAIC</a></div><div id="oms" class="mu"></div><div id="oml" class="row" style="flex-wrap:wrap"></div></div>
+<p class="mu">Guías de estudio con conceptos, terminología, frases o fórmulas y ejercicios de lo que has trabajado en clase.</p><button class="p" id="mmk">Crear material de mi clase</button><div id="ml2" class="row" style="flex-wrap:wrap"></div><div id="mt" class="doc"></div></div>
 <div class="pane" id="p-prog"><div id="pg"></div><button id="rs">Borrar progreso de este idioma</button></div>
 </section></main>
 <script>
@@ -92,15 +95,23 @@ const L={"Español":"es-ES","English":"en-US","Français":"fr-FR","Deutsch":"de-
 const $=s=>document.querySelector(s),E=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
 const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 let SM=null,DI=null,busy=false,tok=0;
-const newP=()=>({hist:[],log:[],weak:{},level:"A1",acc:"",exams:[],name:"",topics:[],vocab:[],sum:"",turns:0,docs:[],units:{},cur:"",sk:{},mocks:[],lessons:[],days:[],min:0,last:0,audios:[],placed:false,decl:false,rec:[]});
+const newP=()=>({hist:[],log:[],weak:{},level:"A1",acc:"",exams:[],name:"",topics:[],vocab:[],sum:"",turns:0,docs:[],units:{},cur:"",sk:{},mocks:[],lessons:[],days:[],min:0,last:0,audios:[],placed:false,decl:false,rec:[],syl:{},aulas:[]});
 let DB={langs:{}},S=newP(),CUR="English";
 try{const j=JSON.parse(localStorage.getItem("profe2")||"null");if(j&&j.langs)DB=j;else{const o=JSON.parse(localStorage.getItem("profe")||"null");if(o)DB.langs.English=o}}catch(e){}
-for(const k in L){["nat","tar"].forEach(i=>{const o=E("option",0,k);o.value=k;$("#"+i).append(o)})}
-$("#nat").value=DB.n||"Español";$("#tar").value=DB.t||"English";CUR=$("#tar").value;S=Object.assign(newP(),DB.langs[CUR]||{});
-const N=()=>$("#nat").value,T=()=>$("#tar").value;
+const SUBJ=["Matemáticas","Física","Química","Biología","Historia","Geografía","Lengua y literatura","Filosofía","Economía","Informática y programación","Arte e historia del arte","Música","Medicina y salud","Derecho","Psicología","Estadística","Ingeniería","Cultura general"];
+for(const k in L){const o=E("option",0,k);o.value=k;$("#nat").append(o)}
+{const g1=E("optgroup");g1.label="Idiomas";for(const k in L){const o=E("option",0,k);o.value=k;g1.append(o)}const g2=E("optgroup");g2.label="Materias";SUBJ.forEach(k=>{const o=E("option",0,k);o.value="S:"+k;g2.append(o)});const o=E("option",0,"Otra materia (escribir)…");o.value="S:*";g2.append(o);$("#tar").append(g1,g2)}
+$("#nat").value=DB.n||"Español";
+{const t=DB.t||"English";if([...$("#tar").options].some(o=>o.value==t))$("#tar").value=t;else if(t.startsWith("S:")){$("#tar").value="S:*";$("#cs").value=t.slice(2);$("#csr").hidden=false}CUR=(t.startsWith("S:")||L[t])?t:"English"}S=Object.assign(newP(),DB.langs[CUR]||{});
+const N=()=>$("#nat").value,T=()=>CUR.startsWith("S:")?CUR.slice(2):CUR;
+function isS(){return CUR.startsWith("S:")}
+const SD={A1:"Inicial",A2:"Básico",B1:"Intermedio",B2:"Intermedio alto",C1:"Avanzado",C2:"Experto"};
+const lb=l=>l?(isS()?(SD[l]||l):l):"";
+const scale=()=>isS()?"Escala de niveles de esta materia: A1=Inicial (fundamentos), A2=Básico, B1=Intermedio, B2=Intermedio alto, C1=Avanzado, C2=Experto (universitario avanzado).\n":"";
+const LC=l=>L[l]||L[N()]||"en-US";
 const save=()=>{try{DB.langs[CUR]=S;DB.t=CUR;DB.n=N();localStorage.setItem("profe2",JSON.stringify(DB))}catch(e){}};
 const wk=()=>Object.entries(S.weak).filter(a=>a[1]>0).sort((a,b)=>b[1]-a[1]).slice(0,5).map(a=>a[0]);
-const st=t=>$("#st").textContent=t,lv=()=>{$("#lv").textContent="Nivel: "+(S.acc||"Pre-A1")+(S.decl?" (declarado)":"")+" · estudias "+S.level+(S.name?" · "+S.name:"");try{$("#lv2").textContent=lvTxt();$("#lvq").value=S.level}catch(e){}};lv();
+const st=t=>$("#st").textContent=t,lv=()=>{$("#lv").textContent="Nivel: "+(S.acc?lb(S.acc):isS()?"sin acreditar":"Pre-A1")+(S.decl?" (declarado)":"")+" · estudias "+lb(S.level)+(S.name?" · "+S.name:"");try{$("#lv2").textContent=lvTxt();$("#lvq").value=S.level}catch(e){}};lv();
 let ENG=null,ENGID="",loading=null;const MODELS={lite:"Llama-3.2-1B-Instruct",mid:"Qwen2.5-1.5B-Instruct",pro:"Qwen2.5-3B-Instruct"};
 const PRE=[["gemini","Google Gemini (gratis con clave)","https://generativelanguage.googleapis.com/v1beta/openai","gemini-3.5-flash-lite",1],
 ["groq","Groq (gratis con clave)","https://api.groq.com/openai/v1","llama-3.3-70b-versatile",1],
@@ -178,11 +189,11 @@ const talk=on=>$("#bot").classList.toggle("talk",on);
 const NTS=()=>{const C=window.Capacitor;return C&&C.isNativePlatform&&C.isNativePlatform()&&C.Plugins&&C.Plugins.TextToSpeech};
 let ttsW=0;const ttsErr=e=>{if(ttsW++)return;hint("No puedo hablar ("+e+"). Sube el volumen y, en Android, instala «Servicios de voz de Google» y la voz del idioma (Ajustes > Idioma > Salida de texto a voz).")};
 const chunks=t=>{const o=[];(String(t).replace(/\s+/g," ").match(/[^.!?:;]+[.!?:;]*/g)||[]).forEach(s=>{s=s.trim();while(s.length>170){let i=s.lastIndexOf(" ",170);if(i<40)i=170;o.push(s.slice(0,i));s=s.slice(i).trim()}if(s)o.push(s)});return o};
-const voiceFor=(l,vi)=>{const v=speechSynthesis.getVoices(),c=L[l],f=c.slice(0,2),m=v.filter(x=>x.lang.replace("_","-")==c),p=m.length?m:v.filter(x=>x.lang.replace("_","-").startsWith(f));return p.length?p[(vi||0)%p.length]:undefined};
+const voiceFor=(l,vi)=>{const v=speechSynthesis.getVoices(),c=LC(l),f=c.slice(0,2),m=v.filter(x=>x.lang.replace("_","-")==c),p=m.length?m:v.filter(x=>x.lang.replace("_","-").startsWith(f));return p.length?p[(vi||0)%p.length]:undefined};
 async function sayOne(t,l,o){o=o||{};const P=NTS();
-if(P){talk(1);try{await P.speak({text:t,lang:L[l],rate:o.rate||+$("#vr").value||.9,pitch:o.pitch||1,volume:1,category:"ambient"})}catch(e){ttsErr((e&&e.message)||"motor nativo")}talk(0);return}
+if(P){talk(1);try{await P.speak({text:t,lang:LC(l),rate:o.rate||+$("#vr").value||.9,pitch:o.pitch||1,volume:1,category:"ambient"})}catch(e){ttsErr((e&&e.message)||"motor nativo")}talk(0);return}
 if(!window.speechSynthesis){ttsErr("este navegador no tiene voz");return}
-await new Promise(res=>{const u=new SpeechSynthesisUtterance(t);u.lang=L[l];u.rate=o.rate||+$("#vr").value||.92;u.pitch=o.pitch||1;const v=voiceFor(l,o.vi);if(v)u.voice=v;
+await new Promise(res=>{const u=new SpeechSynthesisUtterance(t);u.lang=LC(l);u.rate=o.rate||+$("#vr").value||.92;u.pitch=o.pitch||1;const v=voiceFor(l,o.vi);if(v)u.voice=v;
 const to=setTimeout(()=>{talk(0);res()},Math.max(6000,t.length*130));
 u.onstart=()=>talk(1);u.onend=()=>{clearTimeout(to);talk(0);res()};
 u.onerror=e=>{clearTimeout(to);talk(0);if(e.error!="canceled"&&e.error!="interrupted")ttsErr(e.error||"error");res()};
@@ -194,25 +205,29 @@ for(const [t,l,o] of parts){if(!t)continue;for(const c of chunks(t)){if(my!=null
 function msg(cls,a,b){const d=E("div","b "+cls);if(a)d.append(E("div","t",a));if(b)d.append(E("div","x",b));$("#log").append(d);$("#log").scrollTop=1e9;return d}
 const rb=(d,x,y)=>{const b=E("button","sp","🔊");b.title="Escuchar";b.onclick=()=>say([[y,N()],[x,T()]]);d.append(b)};
 const sl=()=>{$("#start").textContent=S.turns?"▶ Continuar clase":"▶ Empezar clase"};
-const draw=()=>{$("#log").textContent="";if(!S.log.length)msg("","¡Hola! Soy tu profe.","Elige tu idioma y el que quieres aprender, y pulsa «Empezar clase». Puedes escribirme o hablarme con el micrófono.");
+const draw=()=>{$("#log").textContent="";if(!S.log.length)msg("","¡Hola! Soy tu profe.","Elige tu idioma y lo que quieres aprender (un idioma o cualquier materia), y pulsa «Empezar clase». Puedes escribirme o hablarme con el micrófono.");
 else S.log.slice(-40).forEach(([c,a,b,e])=>{const d=msg(c,a,b);if(!c)rb(d,a,e||b)});sl();try{nb()}catch(e){}};
 const ctx=()=>`Alumno: ${S.name||"(aún no sé su nombre)"}. Nivel actual: ${S.level}. Intercambios de clase previos: ${S.turns}.
-Unidad actual del plan: ${curTitle()}.
+${scale()}Unidad actual del plan: ${curTitle()}.
 Temas ya trabajados: ${S.topics.slice(-15).join("; ")||"ninguno"}.
 Resumen de lo trabajado: ${S.sum||"es la primera clase"}.
 Vocabulario aprendido: ${S.vocab.slice(-30).map(v=>v.w).join(", ")||"ninguno"}.
 Puntos débiles: ${wk().join(", ")||"ninguno"}.
 Ritmo del alumno: ${pace()}`;
 const aiR=async(p,sc,big,chk)=>{let le;for(let i=0;i<2;i++){try{const r=await ai(p+(i?"\nIMPORTANTE: responde SOLO con JSON válido y completo, sin texto extra.":""),sc,big);if(chk)chk(r);return r}catch(e){le=e;if(/^HTTP|clave|webgpu/.test(e.message))throw e}}throw le};
-const Q=[];
-async function send(t,sh){t=String(t).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g,"").trim().slice(0,1500);if(!t)return;if(busy){Q.push([t,sh]);$("#inp").value="";st("Mensaje en cola…");return}busy=true;stopSay();touch();$("#inp").value="";if(sh!==false){msg("me",t);S.log.push(["me",t,""])}S.hist.push("Alumno: "+t);st("Pensando…");
-const p=`Eres un profesor de ${T()} real, paciente y motivador. Das clase por conversación a un alumno cuya lengua nativa es ${N()}.
+const headL=()=>`Eres un profesor de ${T()} real, paciente y motivador. Das clase por conversación a un alumno cuya lengua nativa es ${N()}.
 ${ctx()}
 MÉTODO: tú diriges la clase. (1) Si la clase empieza o continúa: repasa en una frase lo anterior y trabaja la UNIDAD ACTUAL del plan avanzando por subtemas que no se hayan trabajado ya (no cambies de unidad por tu cuenta). (2) Explica en 2-3 frases con 2 ejemplos y propón UN ejercicio concreto. (3) Cuando el alumno responda: compara EXACTAMENTE lo que escribió con la forma correcta y corrige solo errores reales (ortografía, gramática, vocabulario) indicando lo que dijo y la forma correcta; si no hay errores, felicítale en una frase y avanza al siguiente paso o sube la dificultad. (4) No repitas reglas ya explicadas ni el mismo ejercicio; no inventes errores; no te despidas ni termines la conversación salvo que el alumno lo pida. (5) Cada 6 intercambios haz un mini-repaso. Con nivel bajo explica casi todo en ${N()}; al subir usa más ${T()}.
 "target" es SIEMPRE lo que tú le dices en ${T()} (pregunta o ejercicio), nunca la respuesta del alumno. Máximo 80 palabras en total.
-Conversación reciente:
-${S.hist.slice(-14).join("\n")}
-Responde SOLO JSON: {"explain":"texto en ${N()}","target":"texto en ${T()}","corrections":[{"said":"","right":"","why":""}],"errors":["tema del error, 2-4 palabras"],"vocab":[{"w":"palabra en ${T()}","t":"traducción en ${N()}"}],"topic":"tema que se trabaja ahora","summary":"resumen en 1-2 frases de todo lo trabajado hasta ahora","name":"nombre del alumno si lo ha dicho, si no vacío","level":"A1|A2|B1|B2|C1|C2"}`;
+`;const fmtL=()=>`Responde SOLO JSON: {"explain":"texto en ${N()}","target":"texto en ${T()}","corrections":[{"said":"","right":"","why":""}],"errors":["tema del error, 2-4 palabras"],"vocab":[{"w":"palabra en ${T()}","t":"traducción en ${N()}"}],"topic":"tema que se trabaja ahora","summary":"resumen en 1-2 frases de todo lo trabajado hasta ahora","name":"nombre del alumno si lo ha dicho, si no vacío","level":"A1|A2|B1|B2|C1|C2"}`;
+const headS=()=>`Eres un profesor de ${T()} real, paciente, riguroso y motivador. Das clase por conversación a un alumno que habla ${N()}.
+${ctx()}
+MÉTODO: tú diriges la clase. (1) Si la clase empieza o continúa: repasa en una frase lo anterior y trabaja la UNIDAD ACTUAL del plan avanzando por subtemas que no se hayan trabajado ya (no cambies de unidad por tu cuenta). (2) Explica el concepto con claridad, con un ejemplo resuelto paso a paso, y propón UN ejercicio o pregunta concreta. (3) Cuando el alumno responda: evalúa con precisión (no inventes errores); si hay errores indica lo que dijo, la forma correcta y por qué; si acierta, felicítale en una frase y avanza o sube la dificultad. (4) No repitas explicaciones ya dadas ni el mismo ejercicio; no te despidas salvo que el alumno lo pida. (5) Cada 6 intercambios haz un mini-repaso. (6) Escribe fórmulas y símbolos en texto plano claro (x^2, sqrt(x), H2O, a/b). Todo en ${N()}.
+"target" es SIEMPRE el ejercicio o la pregunta que tú le planteas, nunca la respuesta del alumno. Máximo 120 palabras en total.
+`;const fmtS=()=>`Responde SOLO JSON: {"explain":"explicación en ${N()}","target":"ejercicio o pregunta en ${N()}","corrections":[{"said":"","right":"","why":""}],"errors":["tema o concepto fallado, 2-4 palabras"],"vocab":[{"w":"término clave","t":"definición breve"}],"topic":"tema que se trabaja ahora","summary":"resumen en 1-2 frases de todo lo trabajado hasta ahora","name":"nombre del alumno si lo ha dicho, si no vacío","level":"A1|A2|B1|B2|C1|C2"}`;
+const Q=[];
+async function send(t,sh){t=String(t).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g,"").trim().slice(0,1500);if(!t)return;if(busy){Q.push([t,sh]);$("#inp").value="";st("Mensaje en cola…");return}busy=true;stopSay();touch();$("#inp").value="";if(isS()&&!unitsOf(S.level).length){try{await ensureSyl()}catch(e){}}if(sh!==false){msg("me",t);S.log.push(["me",t,""])}S.hist.push("Alumno: "+t);st("Pensando…");
+const p=(isS()?headS():headL())+"Conversación reciente:\n"+S.hist.slice(-14).join("\n")+"\n"+(isS()?fmtS():fmtL());
 try{const r=await aiR(p,SCH.chat,0,x=>{if(!x||!(x.explain||x.target))throw new Error("formato")});
 S.hist.push("Profe: "+(r.explain||"")+" "+(r.target||""));S.hist=S.hist.slice(-40);
 (r.errors||[]).forEach(e=>{if(e)S.weak[e]=(S.weak[e]||0)+1});
@@ -232,7 +247,9 @@ $("#rep").onclick=()=>send(wk().length?`Quiero repasar mis puntos débiles: ${wk
 $("#tv").onclick=()=>say([["Hola, soy tu profe. Si me oyes, la voz funciona.",N()]]);
 $("#mm").onclick=()=>{document.querySelector('[data-t="mat"]').click();mkMat()};
 $("#mmk").onclick=()=>mkMat();
-$("#tar").onchange=()=>{save();CUR=$("#tar").value;S=Object.assign(newP(),DB.langs[CUR]||{});lv();draw();matList()};
+const swCur=k=>{save();CUR=k;S=Object.assign(newP(),DB.langs[CUR]||{});lv();draw();matList();try{fillLv();pmFill();nb()}catch(e){}};
+$("#tar").onchange=()=>{const v=$("#tar").value;$("#csr").hidden=v!="S:*";if(v=="S:*"){const t=$("#cs").value.trim();if(t)swCur("S:"+t);return}swCur(v)};
+$("#cs").onchange=()=>{if($("#tar").value!="S:*")return;const t=$("#cs").value.trim().slice(0,60);if(t)swCur("S:"+t)};
 $("#nat").onchange=save;
 const dd=s=>{let p;do{p=s;s=s.replace(/(^|\s)(\S+(?:\s+\S+){1,6})\s+\2(?=\s|$)/gi,"$1$2")}while(s!=p);return s};
 const mg=(a,b)=>{a=(a||"").trim();b=(b||"").trim();if(!b)return dd(a);if(!a)return dd(b);const A=a.toLowerCase(),B=b.toLowerCase();if(B.startsWith(A))return dd(b);if(A.includes(B))return dd(a);
@@ -248,13 +265,13 @@ fin=ok=>{if(!active)return;active=false;clearInterval(tm);const t=txt();micUI(fa
 tm=setInterval(()=>{const p=+$("#pt").value*1000;if(p&&Date.now()-last>p)fin(true)},400);
 if(P){try{const av=await P.available();if(!av.available){fin(false);hint("Este móvil no tiene servicio de reconocimiento de voz. Instala o actualiza la app «Google» y los «Servicios de voz de Google».");return}
 const a=await P.requestPermissions();if(a.speechRecognition!=="granted"){fin(false);hint("Permite el micrófono a la app en los ajustes del móvil.");return}
-const o={language:L[T()],maxResults:1,partialResults:true,popup:false};
+const o={language:LC(T()),maxResults:1,partialResults:true,popup:false};
 const l1=await P.addListener("partialResults",d=>{const t=(d.matches||d.value||[])[0];if(t){part=t;last=Date.now();show()}});
 const l2=await P.addListener("listeningState",d=>{if(d.status!="stopped")return;if(part){buf=mg(buf,part);part=""}show();if(active)setTimeout(()=>{if(active)P.start(o).catch(()=>{})},400)});
 stopEng=()=>{try{P.stop()}catch(e){}try{l1.remove();l2.remove()}catch(e){}};
 last=Date.now();micUI(true);await P.start(o)}
 catch(e){const m=(e&&(e.message||e.errorMessage))||JSON.stringify(e)||"";if(fin)fin(false);hint("No se pudo usar el micrófono: "+m+". Revisa el permiso y el servicio de voz de Google.")}return}
-if(SR&&!/Electron/.test(navigator.userAgent)){const rec=new SR(),done=new Set();rec.lang=L[T()];rec.continuous=true;rec.interimResults=true;
+if(SR&&!/Electron/.test(navigator.userAgent)){const rec=new SR(),done=new Set();rec.lang=LC(T());rec.continuous=true;rec.interimResults=true;
 rec.onresult=e=>{let it="";for(let i=e.resultIndex;i<e.results.length;i++){const r=e.results[i];if(r.isFinal){if(!done.has(i)){done.add(i);buf=mg(buf,r[0].transcript)}}else it+=r[0].transcript}part=it.trim();last=Date.now();show()};
 rec.onend=()=>{done.clear();if(active){if(part){buf=mg(buf,part);part=""}try{rec.start()}catch(e){}}};
 rec.onerror=e=>{if(e.error=="not-allowed"||e.error=="service-not-allowed"){fin&&fin(false);hint("Permite el micrófono para esta página en el navegador.")}else if(e.error=="network"||e.error=="audio-capture"){fin&&fin(false);hint("El micrófono falló ("+e.error+"). Comprueba la conexión y el micrófono.")}};
@@ -266,10 +283,10 @@ $("#mic").onclick=()=>{if(live&&fin)fin(true);else if(!live)startMic()};
 $("#mv").onclick=async()=>{const o=$("#vp"),tp=$("#vt").value.trim()||curTitle();o.textContent="Preparando vídeo-lección…";
 try{const r=await aiR(`Crea una vídeo-lección de ${T()} (nivel ${S.level}, alumno nativo de ${N()}) sobre: ${tp}.
 ${ctx()}
-5 diapositivas: introducción, regla clave, ejemplos, práctica guiada y resumen. SOLO JSON: {"title":"","slides":[{"title":"","points":["frase en ${T()} — traducción en ${N()}"],"narration":"explicación del profesor en ${N()}, 2-3 frases"}]}`,SCH.vid,1,x=>{x.slides=(x.slides||x.diapositivas||[]).filter(s=>s&&s.title);if(!x.slides.length)throw new Error("formato");x.slides.forEach(s=>{s.points=(s.points||s.puntos||[]).map(String);s.narration=s.narration||s.narracion||""})});
+5 diapositivas: introducción, regla clave, ejemplos, práctica guiada y resumen. SOLO JSON: {"title":"","slides":[{"title":"","points":["${isS()?"punto clave en "+N():"frase en "+T()+" — traducción en "+N()}"],"narration":"explicación del profesor en ${N()}, 2-3 frases"}]}`,SCH.vid,1,x=>{x.slides=(x.slides||x.diapositivas||[]).filter(s=>s&&s.title);if(!x.slides.length)throw new Error("formato");x.slides.forEach(s=>{s.points=(s.points||s.puntos||[]).map(String);s.narration=s.narration||s.narracion||""})});
 let i=0;o.textContent="";const h=E("h3",0,r.title||tp),sd=E("div","slide"),c=E("div","row");o.append(h,sd,c);
 const show=async play=>{tok++;const my=tok;const s=r.slides[i];sd.textContent="";sd.append(E("h3",0,(i+1)+"/"+r.slides.length+" · "+s.title));const u=E("ul");s.points.forEach(p=>u.append(E("li",0,p)));sd.append(u,E("p","mu",s.narration));
-if(play){const tg=s.points.slice(0,2).map(p=>p.split(/[—–]/)[0]).join(". ");await say([[s.narration,N()],[tg,T()]],my);if(my==tok&&i<r.slides.length-1){i++;show(true)}}};
+if(play){const tg=s.points.slice(0,2).map(p=>p.split(/[—–]/)[0]).join(". ");await say([[s.narration,N()],[isS()?"":tg,T()]],my);if(my==tok&&i<r.slides.length-1){i++;show(true)}}};
 const mk=(t,f)=>{const b=E("button",0,t);b.onclick=f;c.append(b)};
 mk("⏮",()=>{i=Math.max(0,i-1);show(false)});const pl=E("button","p","▶ Reproducir");pl.onclick=()=>show(true);c.append(pl);
 mk("⏸",()=>{tok++;stopSay()});mk("⏭",()=>{i=Math.min(r.slides.length-1,i+1);show(false)});show(false)}
@@ -277,9 +294,9 @@ catch(e){o.textContent="No se pudo crear la lección. "+err(e)}};
 /* ---- Material de apoyo ---- */
 const A_=x=>Array.isArray(x)?x:[];
 const matHTML=m=>{let h="<h2>"+esc(m.title)+"</h2><p>"+esc(m.summary)+"</p>";
-if(A_(m.grammar).length)h+="<h3>Gramática</h3>"+A_(m.grammar).map(g=>"<p><b>"+esc(g.rule)+"</b><br>"+esc(g.explanation)+"</p><ul>"+A_(g.examples).map(x=>"<li>"+esc(x)+"</li>").join("")+"</ul>").join("");
-if(A_(m.vocab).length)h+="<h3>Vocabulario</h3><table>"+A_(m.vocab).map(v=>"<tr><td><b>"+esc(v.w)+"</b></td><td>"+esc(v.t)+"</td><td>"+esc(v.ex)+"</td></tr>").join("")+"</table>";
-if(A_(m.phrases).length)h+="<h3>Frases útiles</h3><ul>"+A_(m.phrases).map(x=>"<li>"+esc(x)+"</li>").join("")+"</ul>";
+if(A_(m.grammar).length)h+="<h3>"+(isS()?"Conceptos":"Gramática")+"</h3>"+A_(m.grammar).map(g=>"<p><b>"+esc(g.rule)+"</b><br>"+esc(g.explanation)+"</p><ul>"+A_(g.examples).map(x=>"<li>"+esc(x)+"</li>").join("")+"</ul>").join("");
+if(A_(m.vocab).length)h+="<h3>"+(isS()?"Terminología":"Vocabulario")+"</h3><table>"+A_(m.vocab).map(v=>"<tr><td><b>"+esc(v.w)+"</b></td><td>"+esc(v.t)+"</td><td>"+esc(v.ex)+"</td></tr>").join("")+"</table>";
+if(A_(m.phrases).length)h+="<h3>"+(isS()?"Fórmulas e ideas clave":"Frases útiles")+"</h3><ul>"+A_(m.phrases).map(x=>"<li>"+esc(x)+"</li>").join("")+"</ul>";
 if(A_(m.exercises).length)h+="<h3>Ejercicios</h3><ol>"+A_(m.exercises).map(x=>"<li>"+esc(x.q)+"</li>").join("")+"</ol><h3>Soluciones</h3><ol>"+A_(m.exercises).map(x=>"<li>"+esc(x.a)+"</li>").join("")+"</ol>";
 if(A_(m.tips).length)h+="<h3>Consejos</h3><ul>"+A_(m.tips).map(x=>"<li>"+esc(x)+"</li>").join("")+"</ul>";return h};
 const dlDoc=m=>{const t=$("#mt").innerText;if(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform()&&navigator.share){navigator.share({title:m.title,text:t}).catch(()=>{});return}
@@ -288,12 +305,12 @@ const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([h],{typ
 function showMat(m){const o=$("#mt");o.textContent="";const bar=E("div","row");bar.style.flexWrap="wrap";
 const mk=(t,f)=>{const b=E("button",0,t);b.onclick=f;bar.append(b)};
 mk("🔊 Escuchar resumen",()=>say([[m.summary,N()]]));
-mk("📋 Copiar",()=>{const t=$("#md").innerText;try{navigator.clipboard.writeText(t).then(()=>hint("Material copiado."))}catch(e){hint("No se pudo copiar.")}});
+mk("📋 Copiar",()=>{const t=$("#md").innerText;try{navigator.clipboard.writeText(t).then(()=>hint("Material copiado.")).catch(()=>hint("No se pudo copiar."))}catch(e){hint("No se pudo copiar.")}});
 mk("⬇ Descargar / compartir",()=>dlDoc(m));mk("🖨 Imprimir",()=>{try{window.print()}catch(e){}});
 const d=E("div");d.id="md";d.innerHTML=matHTML(m);o.append(bar,d)}
 function matList(){const o=$("#ml2");o.textContent="";(S.docs||[]).forEach(m=>{const b=E("button",0,"📄 "+m.title+" ("+m.date+")");b.onclick=()=>showMat(m);o.append(b)})}
 async function mkMat(){const o=$("#mt");o.textContent="Preparando tu material de apoyo…";
-try{const m=await aiR(`Crea una guía de estudio en ${N()} para aprender ${T()} (nivel ${S.level}).
+try{const m=await aiR(`Crea una guía de estudio en ${N()} para ${isS()?"estudiar la materia ":"aprender "}${T()} (nivel ${S.level}).${isS()?" Adapta los campos: grammar = conceptos clave (rule=concepto, explanation=explicación, examples=ejemplos resueltos), vocab = terminología (w=término, t=definición, ex=ejemplo), phrases = fórmulas o ideas clave, exercises = problemas con solución, tips = consejos de estudio.":""}
 ${ctx()}
 Cubre los temas trabajados y los puntos débiles; incluye ejercicios con sus soluciones. SOLO JSON: {"title":"","summary":"resumen de la lección en ${N()}","grammar":[{"rule":"","explanation":"en ${N()}","examples":["ejemplo en ${T()} — traducción en ${N()}"]}],"vocab":[{"w":"palabra en ${T()}","t":"traducción en ${N()}","ex":"frase de ejemplo en ${T()}"}],"phrases":["frase útil en ${T()} — traducción en ${N()}"],"exercises":[{"q":"ejercicio","a":"solución"}],"tips":["consejo de estudio o pronunciación en ${N()}"]}`,0,1,x=>{if(!x||!x.title||!(A_(x.grammar).length||A_(x.vocab).length))throw new Error("formato")});
 m.date=new Date().toLocaleDateString();S.docs=[m].concat(S.docs||[]).slice(0,10);save();showMat(m);matList()}
@@ -319,28 +336,30 @@ const BOARD={"English":{A1:"preparación para Cambridge A2 Key",A2:"Cambridge A2
 "한국어":{A1:"TOPIK I (nivel 1)",A2:"TOPIK I (nivel 2)",B1:"TOPIK II (nivel 3)",B2:"TOPIK II (nivel 4)",C1:"TOPIK II (nivel 5)",C2:"TOPIK II (nivel 6)"},
 "中文":{A1:"HSK 1",A2:"HSK 2",B1:"HSK 3-4",B2:"HSK 4-5",C1:"HSK 5-6",C2:"HSK 6 o superior"},
 "Русский":{A1:"TORFL Elementario (A1)",A2:"TORFL Básico (A2)",B1:"TORFL TRKI-1 (B1)",B2:"TORFL TRKI-2 (B2)",C1:"TORFL TRKI-3 (C1)",C2:"TORFL TRKI-4 (C2)"}};
-const boardOf=lv=>{const b=BOARD[CUR];return b?b[lv]:"examen oficial reconocido de "+CUR+" (nivel "+lv+")"};
-function unitsOf(lv){const a=(UN[lv]||[]).map((t,i)=>({id:lv+"-"+(i+1),t}));if(lv=="A1"&&SCRIPTL.has(CUR))a.unshift({id:"A1-0",t:"Escritura, pronunciación y primeras palabras"});return a}
+const boardOf=lv=>isS()?("dominio de "+T()+" · nivel "+lb(lv)):(BOARD[CUR]?BOARD[CUR][lv]:"examen oficial reconocido de "+CUR+" (nivel "+lv+")");
+function unitsOf(lv){if(isS())return A_((S.syl||{})[lv]).map((t,i)=>({id:lv+"-"+(i+1),t:String(t)}));const a=(UN[lv]||[]).map((t,i)=>({id:lv+"-"+(i+1),t}));if(lv=="A1"&&SCRIPTL.has(CUR))a.unshift({id:"A1-0",t:"Escritura, pronunciación y primeras palabras"});return a}
 function curUnit(){const us=unitsOf(S.level);if(!us.length)return null;let u=us.find(x=>x.id==S.cur);if(!u){u=us.find(x=>!(S.units[x.id]&&S.units[x.id].st=="done"))||us[us.length-1];S.cur=u.id}return u}
 function curTitle(){const u=curUnit();return u?u.t+" (nivel "+S.level+")":"conversación libre"}
 const doneN=lv=>unitsOf(lv).filter(u=>S.units[u.id]&&S.units[u.id].st=="done").length;
 function lvTxt(){return "Ruta "+doneN(S.level)+"/"+unitsOf(S.level).length+" · Meta: "+boardOf(S.level)}
 const SKN={gram:"Gramática",voc:"Vocabulario",read:"Lectura",list:"Escucha",write:"Escritura",speak:"Expresión oral"};
+const SK_=()=>isS()?{gram:"Conceptos",voc:"Terminología",read:"Comprensión",write:"Resolución y desarrollo"}:SKN;
 const sk=(k,p)=>{S.sk=S.sk||{};const o=S.sk[k]||(S.sk[k]={n:0,s:0});o.n++;o.s+=Math.max(0,Math.min(100,p));if(o.n>20){o.s*=20/o.n;o.n=20}};
 const skv=k=>{const o=(S.sk||{})[k];return o&&o.n?Math.round(o.s/o.n):null};
-function ready(){const v=Object.keys(SKN).map(skv).filter(x=>x!=null),a=v.length?v.reduce((x,y)=>x+y,0)/v.length:0,us=unitsOf(S.level),d=us.length?doneN(S.level)/us.length*100:0,m=(S.mocks||[]).filter(x=>x.lvl==S.level).slice(-1)[0];return Math.round(m?a*.3+d*.2+m.pct*.5:a*.5+d*.5)}
+function ready(){const v=Object.keys(SK_()).map(skv).filter(x=>x!=null),a=v.length?v.reduce((x,y)=>x+y,0)/v.length:0,us=unitsOf(S.level),d=us.length?doneN(S.level)/us.length*100:0,m=(S.mocks||[]).filter(x=>x.lvl==S.level).slice(-1)[0];return Math.round(m?a*.3+d*.2+m.pct*.5:a*.5+d*.5)}
 const touch=()=>{const d=new Date().toISOString().slice(0,10);if(!S.days.includes(d)){S.days.push(d);S.days=S.days.slice(-120)}const n=Date.now();if(S.last&&n-S.last<3e5)S.min+=(n-S.last)/6e4;S.last=n};
 const streak=()=>{const d=new Set(S.days||[]),k=j=>new Date(Date.now()-j*864e5).toISOString().slice(0,10);let i=d.has(k(0))?0:1,c=0;while(d.has(k(i))){c++;i++}return c};
 const tab=t=>document.querySelector('.tabs [data-t="'+t+'"]').click();
 function plan(){const o=$("#pl2");o.textContent="";const us=unitsOf(S.level),dn=doneN(S.level);curUnit();
-o.append(E("h3",0,"Estudias el nivel "+S.level+" · "+boardOf(S.level)));
+if(isS()&&!unitsOf(S.level).length){const gb=E("button","p","📋 Generar temario de "+T());gb.onclick=async()=>{gb.disabled=true;gb.textContent="Generando temario…";try{await ensureSyl()}catch(e){o.append(E("p","bad","No se pudo: "+err(e)))}plan()};o.append(E("p",0,"Esta materia aún no tiene temario para este nivel."),gb)}
+o.append(E("h3",0,"Estudias el nivel "+lb(S.level)+" · "+boardOf(S.level)));
 const b=E("div","bar");b.style.width=(us.length?dn/us.length*100:0)+"%";o.append(b,E("p","mu","Unidades completadas: "+dn+"/"+us.length+" · Preparación estimada para el examen: "+ready()+"%"));
 levelControls(o);
 us.forEach(u=>{const r=E("div","row"),z=S.units[u.id]||{},ic=z.st=="done"?"✅":(u.id==S.cur?"▶":"○");r.style.alignItems="center";const t=E("span",0,ic+" "+u.t+(z.score!=null?" · "+z.score+"%":""));t.style.flex="1";
 const a=E("button",0,"Estudiar");a.onclick=()=>{S.cur=u.id;save();lv();tab("chat");send("Empecemos la unidad: "+u.t+". Preséntamela y propón el primer ejercicio.")};
 const q=E("button",0,"Test");q.onclick=()=>{S.cur=u.id;save();tab("exam");$("#xm").value="unit";$("#mk").click()};r.append(t,a,q);o.append(r)});
 const f=E("div","row");f.style.flexWrap="wrap";
-const l=E("button","p",S.level=="C2"?"🎓 Examen de nivel C2":"🎓 Examen para subir a "+LV[LV.indexOf(S.level)+1]);l.onclick=()=>{tab("exam");$("#xm").value="level";$("#mk").click()};
+const l=E("button","p",S.level=="C2"?"🎓 Examen de nivel C2":"🎓 Examen para subir a "+lb(LV[LV.indexOf(S.level)+1]));l.onclick=()=>{tab("exam");$("#xm").value="level";$("#mk").click()};
 const m=E("button",0,"🏁 Simulacro oficial");m.onclick=()=>{tab("exam");$("#xm").value="mock";$("#mk").click()};f.append(l,m);o.append(f)}
 /* ======== Exámenes ======== */
 const norm=s=>String(s==null?"":s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^\p{L}\p{N} ]/gu,"").replace(/\s+/g," ").trim();
@@ -369,7 +388,7 @@ else if(it.k=="gap"){sc=A_(it.answer).some(x=>norm(x)==norm(a))?1:0;m=(sc?"✔ "
 else if(!a){m="Sin respuesta."}
 else{const g=await aiR(`Eres examinador oficial de ${T()} (nivel ${S.level}, ${boardOf(S.level)}). Evalúa la respuesta del alumno a la tarea: «${it.q}».
 Respuesta del alumno: """${a.slice(0,3000)}"""
-Criterios: contenido, organización, gramática y vocabulario, adecuación al nivel. SOLO JSON: {"score":0,"feedback":"comentario breve en ${N()}","corrected":"versión corregida en ${T()}"} (score de 0 a 10)`,0,0,x=>{if(typeof x.score!="number")throw new Error("formato")});sc=Math.max(0,Math.min(10,g.score))/10;m=Math.round(sc*10)+"/10 · "+(g.feedback||"")+(g.corrected?"\n✏️ "+g.corrected:"")}}
+${isS()?"Criterios: corrección del resultado y del razonamiento, claridad, uso de terminología y adecuación al nivel.":"Criterios: contenido, organización, gramática y vocabulario, adecuación al nivel."} SOLO JSON: {"score":0,"feedback":"comentario breve en ${N()}","corrected":"${isS()?"solución o corrección modelo en "+N():"versión corregida en "+T()}"} (score de 0 a 10)`,0,0,x=>{if(typeof x.score!="number")throw new Error("formato")});sc=Math.max(0,Math.min(10,g.score))/10;m=Math.round(sc*10)+"/10 · "+(g.feedback||"")+(g.corrected?"\n✏️ "+g.corrected:"")}}
 catch(e){m="No se pudo corregir: "+err(e)}
 fb.className=sc>=.6?"good":"bad";fb.style.whiteSpace="pre-wrap";fb.textContent=m;
 if(it.k=="mcq"||it.k=="gap"){if(sc<1&&it.topic)S.weak[it.topic]=(S.weak[it.topic]||0)+1;else if(sc==1&&it.topic&&S.weak[it.topic])S.weak[it.topic]--}
@@ -378,28 +397,28 @@ const tot=res.length?Math.round(100*res.reduce((x,y)=>x+y.sc,0)/res.length):0;sa
 async function genMcq(prompt,n,sec,skn){const r=await aiR(prompt,SCH.exam,1,x=>{x.questions=A_(x.questions||x.preguntas).map(normQ).filter(q=>q.q&&q.options.length>=2);if(x.questions.length<Math.min(3,n))throw new Error("formato")});return r.questions.map(q=>Object.assign({k:"mcq",sec,sk:skn},q))}
 const xr=()=>$("#ex");
 const logL=(u,p)=>{S.lessons.push({d:new Date().toLocaleDateString(),u,s:p});S.lessons=S.lessons.slice(-60)};
-async function unitTest(){const u=curUnit(),o=xr();o.textContent="Preparando el test de la unidad…";
+async function unitTest(){const u=curUnit(),o=xr();if(!u){o.textContent="Primero genera el temario en la pestaña Ruta.";return}o.textContent="Preparando el test de la unidad…";
 try{const q=await genMcq(`Genera un examen de ${T()} para un alumno de nivel ${S.level} (lengua nativa ${N()}) sobre la unidad «${u.t}».
 ${ctx()}
-6 preguntas de opción múltiple (gramática y vocabulario de la unidad), enunciados en ${T()}, 4 opciones y solo UNA correcta, explicación breve en ${N()}. SOLO JSON: {"questions":[{"q":"","options":["","","",""],"answer":0,"topic":"","why":""}]} ("answer" = índice 0-3)`,6,"Test: "+u.t,"gram");
+6 preguntas de opción múltiple (${isS()?"conceptos, cálculo y aplicación":"gramática y vocabulario"} de la unidad), enunciados en ${isS()?N():T()}, 4 opciones y solo UNA correcta, explicación breve en ${N()}. SOLO JSON: {"questions":[{"q":"","options":["","","",""],"answer":0,"topic":"","why":""}]} ("answer" = índice 0-3)`,6,"Test: "+u.t,"gram");
 items(o,q,pct=>{const z=S.units[u.id]||(S.units[u.id]={st:"prog",turns:0});z.score=pct;
 if(pct>=70){z.st="done";S.cur="";curUnit();o.append(E("h3","good","✅ Unidad completada ("+pct+"%)"));say([["¡Unidad completada!",N()]])}else o.append(E("h3","bad","Nota "+pct+"%: repasa la unidad y vuelve a intentarlo (hace falta un 70%)."));
 logL(u.t,pct);save();lv()})}catch(e){o.textContent="No se pudo generar el test. "+err(e)}}
 async function placement(per){per=per||3;const o=xr(),grp=[["A1","A2","B1"],["B2","C1","C2"]],q=[];
 try{for(let g=0;g<2;g++){o.textContent="Preparando la prueba de nivel ("+(g+1)+"/2)…";const [a,b,c]=grp[g];
-const x=await genMcq(`PRUEBA DE NIVEL INICIAL de ${T()} (alumno con lengua nativa ${N()}). Crea ${per*3} preguntas de opción múltiple: ${per} de nivel ${a}, ${per} de nivel ${b} y ${per} de nivel ${c}, en ese orden y con dificultad creciente. Enunciados en ${T()}, 4 opciones, solo UNA correcta, explicación breve en ${N()}. SOLO JSON: {"questions":[{"lvl":"${a}","q":"","options":["","","",""],"answer":0,"topic":"","why":""}]} ("answer" = índice 0-3; "lvl" = nivel de la pregunta)`,per*3,"","gram");
+const x=await genMcq(`PRUEBA DE NIVEL INICIAL de ${T()} (alumno con lengua nativa ${N()}). ${scale()} Crea ${per*3} preguntas de opción múltiple: ${per} de nivel ${a}, ${per} de nivel ${b} y ${per} de nivel ${c}, en ese orden y con dificultad creciente. Enunciados en ${isS()?N():T()}, 4 opciones, solo UNA correcta, explicación breve en ${N()}. SOLO JSON: {"questions":[{"lvl":"${a}","q":"","options":["","","",""],"answer":0,"topic":"","why":""}]} ("answer" = índice 0-3; "lvl" = nivel de la pregunta)`,per*3,"","gram");
 x.forEach((y,i)=>{if(!grp[g].includes(y.lvl))y.lvl=grp[g][Math.min(2,Math.floor(i/per))]});q.push(...x)}
 q.forEach((y,i)=>{y.sec=i?"":"Prueba de nivel inicial"});
 items(o,q,(pct,res)=>{let acc="",ok=true;const rows=[];
-for(const L_ of LV){const r=res.filter(x=>x.it.lvl==L_),c=r.reduce((a,b)=>a+b.sc,0);if(!r.length)continue;const pass=c>=Math.ceil(r.length*2/3);rows.push(L_+": "+c+"/"+r.length+(pass?" ✔":" ✘"));if(ok&&pass)acc=L_;else ok=false}
+for(const L_ of LV){const r=res.filter(x=>x.it.lvl==L_),c=r.reduce((a,b)=>a+b.sc,0);if(!r.length)continue;const pass=c>=Math.ceil(r.length*2/3);rows.push(lb(L_)+": "+c+"/"+r.length+(pass?" ✔":" ✘"));if(ok&&pass)acc=L_;else ok=false}
 S.acc=acc;S.level=acc?LV[Math.min(5,LV.indexOf(acc)+1)]:"A1";S.placed=true;S.decl=false;S.cur="";curUnit();logL("Prueba de nivel inicial",pct);save();lv();nb();
-o.append(E("h3","good","Nivel acreditado: "+(acc||"Pre-A1")+" ("+pct+"%)"),E("p","mu",rows.join(" · ")),E("p",0,"Empiezas a estudiar el nivel "+S.level+". Meta recomendada: "+boardOf(S.level)+"."));say([["Tu nivel es "+(acc||"principiante")+".",N()]])})}
+o.append(E("h3","good","Nivel acreditado: "+(acc?lb(acc):isS()?"sin acreditar":"Pre-A1")+" ("+pct+"%)"),E("p","mu",rows.join(" · ")),E("p",0,"Empiezas a estudiar el nivel "+lb(S.level)+". Meta recomendada: "+boardOf(S.level)+"."));say([["Tu nivel es "+(acc||"principiante")+".",N()]])})}
 catch(e){o.textContent="No se pudo preparar la prueba. "+err(e)}}
 async function levelTest(tl){const o=xr(),lv_=tl||S.level;o.textContent="Preparando el examen de nivel "+lv_+"…";
 try{const q=await genMcq(`Genera un examen de nivel ${lv_} de ${T()} (formato inspirado en ${boardOf(lv_)}) para un alumno con lengua nativa ${N()}.
 ${ctx()}
-10 preguntas de opción múltiple que midan gramática, vocabulario y comprensión del nivel ${lv_}, enunciados en ${T()}, 4 opciones, solo UNA correcta, explicación breve en ${N()}. SOLO JSON: {"questions":[{"q":"","options":["","","",""],"answer":0,"topic":"","why":""}]} ("answer" = índice 0-3)`,10,"Examen de nivel "+lv_,"gram");
-items(o,q,pct=>{logL("Examen de nivel "+lv_,pct);if(pct>=75){if(LV.indexOf(lv_)>=LV.indexOf(S.acc||"A0")){S.acc=lv_;S.decl=false;S.placed=true;S.level=lv_!="C2"?LV[LV.indexOf(lv_)+1]:"C2"}S.cur="";curUnit();nb();o.append(E("h3","good","🎉 ¡Nivel "+lv_+" superado ("+pct+"%)!"),E("p",0,lv_=="C2"?"Has completado todos los niveles.":"Ahora estudias el nivel "+S.level+". Meta: "+boardOf(S.level)+"."));say([["¡Enhorabuena, has superado el nivel!",N()]])}
+10 preguntas de opción múltiple que midan ${isS()?"conceptos, cálculo y aplicación":"gramática, vocabulario y comprensión"} del nivel ${lv_}, enunciados en ${isS()?N():T()}, 4 opciones, solo UNA correcta, explicación breve en ${N()}. SOLO JSON: {"questions":[{"q":"","options":["","","",""],"answer":0,"topic":"","why":""}]} ("answer" = índice 0-3)`,10,"Examen de nivel "+lv_,"gram");
+items(o,q,pct=>{logL("Examen de nivel "+lv_,pct);if(pct>=75){if(LV.indexOf(lv_)>=LV.indexOf(S.acc||"A0")){S.acc=lv_;S.decl=false;S.placed=true;S.level=lv_!="C2"?LV[LV.indexOf(lv_)+1]:"C2"}S.cur="";curUnit();nb();o.append(E("h3","good","🎉 ¡Nivel "+lb(lv_)+" superado ("+pct+"%)!"),E("p",0,lv_=="C2"?"Has completado todos los niveles.":"Ahora estudias el nivel "+lb(S.level)+". Meta: "+boardOf(S.level)+"."));say([["¡Enhorabuena, has superado el nivel!",N()]])}
 else o.append(E("h3","bad","Nota "+pct+"%: hace falta un 75% para subir de nivel."),E("p",0,"Completa las unidades pendientes y repasa tus puntos débiles."));save();lv()})}catch(e){o.textContent="No se pudo generar el examen. "+err(e)}}
 async function runMock(){const o=xr(),lv_=S.level,bd=boardOf(lv_),W={A1:60,A2:100,B1:170,B2:250,C1:320,C2:400}[lv_],M={A1:25,A2:50,B1:100,B2:150,C1:200,C2:250}[lv_];
 const base="nivel "+lv_+" de "+T()+", formato inspirado en "+bd+", para un alumno con lengua nativa "+N();
@@ -421,11 +440,11 @@ E("p","mu","Simulacro orientativo con formato inspirado en "+bd+". No es un exam
 if(fail.length)o.append(E("p","mu","Secciones no generadas: "+fail.join(", ")+"."));
 S.mocks.push({d:new Date().toLocaleDateString(),lvl:lv_,pct,secs});S.mocks=S.mocks.slice(-12);logL("Simulacro "+lv_,pct);save();lv()});
 o.prepend(E("p","mu","Formato inspirado en "+bd+". Haz todas las secciones y pulsa «Corregir» al final."))}
-$("#mk").onclick=()=>{const f={unit:unitTest,place:()=>placement(3),place2:()=>placement(5),level:()=>levelTest(),mock:runMock}[$("#xm").value];if(f)f()};
+$("#mk").onclick=()=>{const f={unit:unitTest,place:()=>placement(3),place2:()=>placement(5),level:()=>levelTest(),mock:()=>isS()?runMockS():runMock()}[$("#xm").value];if(f)f()};
 /* ======== Práctica: escucha, dictado, pronunciación, vocabulario ======== */
 const sentGen=async n=>(await aiR(`Crea ${n} frases en ${T()} de nivel ${S.level} sobre «${curTitle()}», naturales y útiles, de 4 a 12 palabras. SOLO JSON: {"sentences":[{"t":"frase en ${T()}","n":"traducción en ${N()}"}]}`,0,1,x=>{x.sentences=A_(x.sentences||x.frases).map(s=>typeof s=="string"?{t:s,n:""}:{t:String(s.t||s.text||""),n:String(s.n||s.translation||"")}).filter(s=>s.t);if(x.sentences.length<2)throw new Error("formato")})).sentences;
 function audList(){const o=$("#pal");if(!o)return;o.textContent="";(S.audios||[]).forEach(a=>{const b=E("button",0,"▶ "+a.title+" ("+a.d+")");b.onclick=()=>playScript(a.script);o.append(b)})}
-async function prListen(o){const r=await aiR(`Crea un audio de ${T()} de nivel ${S.level} sobre «${curTitle()}»: un diálogo natural entre dos personas (A y B) de 8 a 10 intervenciones cortas y 4 preguntas de comprensión de opción múltiple (enunciados en ${T()}, explicaciones en ${N()}). SOLO JSON: {"title":"","script":[{"sp":"A","t":""}],"questions":[{"q":"","options":["","","",""],"answer":0,"topic":"","why":""}]}`,0,1,x=>{x.script=A_(x.script||x.guion).filter(l=>l&&l.t);x.questions=A_(x.questions||x.preguntas).map(normQ).filter(q=>q.q&&q.options.length>1);if(x.script.length<2||!x.questions.length)throw new Error("formato")});
+async function prListen(o){const r=await aiR(`${isS()?"Crea un audio explicativo sobre «"+curTitle()+"» de "+T()+" (nivel "+lb(S.level)+"): una mini clase de un profesor (todas las intervenciones con sp A) de 6 a 8 párrafos cortos en "+N()+" y 4 preguntas de comprensión de opción múltiple (enunciados y explicaciones en "+N()+").":"Crea un audio de "+T()+" de nivel "+S.level+" sobre «"+curTitle()+"»: un diálogo natural entre dos personas (A y B) de 8 a 10 intervenciones cortas y 4 preguntas de comprensión de opción múltiple (enunciados en "+T()+", explicaciones en "+N()+")."} SOLO JSON: {"title":"","script":[{"sp":"A","t":""}],"questions":[{"q":"","options":["","","",""],"answer":0,"topic":"","why":""}]}`,0,1,x=>{x.script=A_(x.script||x.guion).filter(l=>l&&l.t);x.questions=A_(x.questions||x.preguntas).map(normQ).filter(q=>q.q&&q.options.length>1);if(x.script.length<2||!x.questions.length)throw new Error("formato")});
 S.audios=[{title:r.title||"Audio",script:r.script,d:new Date().toLocaleDateString()}].concat(S.audios||[]).slice(0,8);save();audList();
 const its=r.questions.map((q,i)=>Object.assign({k:"mcq",sk:"list",sec:i?"":"🎧 "+(r.title||"Escucha")},q,i?{}:{audio:r.script}));
 items(o,its,pct=>{const t=E("details");t.style.whiteSpace="pre-wrap";t.append(E("summary",0,"Ver transcripción"),E("p",0,r.script.map(l=>l.sp+": "+l.t).join("\n")));o.append(E("h3",0,"Nota: "+pct+"%"),t)})}
@@ -442,15 +461,15 @@ const show=()=>{if(i>=due.length){card.textContent="✅ Repaso terminado.";retur
 b1.onclick=()=>say([[v.w,T()]]);b2.onclick=()=>{a.hidden=false;ok.hidden=no.hidden=false;b2.hidden=true};
 const nx=r=>{v.b=r?Math.min(5,(v.b||0)+1):0;v.due=Date.now()+[0,1,3,7,14,30][v.b]*864e5;sk("voc",r?100:30);save();i++;show()};ok.onclick=()=>nx(1);no.onclick=()=>nx(0);
 const row=E("div","row");row.append(b1,b2,ok,no);card.append(E("p","mu",(i+1)+"/"+due.length),w,a,row);say([[v.w,T()]])};show()}
-$("#pk").onclick=async()=>{const o=$("#pa"),m=$("#pm").value;o.textContent="Preparando…";try{await ({listen:prListen,dict:prDict,pron:prPron,voc:prVoc}[m])(o)}catch(e){o.textContent="No se pudo preparar la práctica. "+err(e)}};
+$("#pk").onclick=async()=>{const o=$("#pa"),m=$("#pm").value;o.textContent="Preparando…";try{await ({listen:prListen,dict:prDict,pron:prPron,voc:prVoc,prob:prProb}[m])(o)}catch(e){o.textContent="No se pudo preparar la práctica. "+err(e)}};
 /* ======== Progreso ======== */
 function prog(){const o=$("#pg");o.textContent="";
-o.append(E("h3",0,"Nivel acreditado: "+(S.acc||"Pre-A1")+(S.decl?" (declarado)":"")+" · Estudiando: "+S.level+(S.name?" · "+S.name:"")));
+o.append(E("h3",0,"Nivel acreditado: "+(S.acc?lb(S.acc):isS()?"sin acreditar":"Pre-A1")+(S.decl?" (declarado)":"")+" · Estudiando: "+lb(S.level)+(S.name?" · "+S.name:"")));
 const us=unitsOf(S.level),dn=doneN(S.level),rd=ready();
 o.append(E("p","mu","Meta: "+boardOf(S.level)+" · Preparación estimada: "+rd+"%"));let bb=E("div","bar");bb.style.width=rd+"%";o.append(bb);
 o.append(E("p","mu","Idioma: "+T()+" · Unidades: "+dn+"/"+us.length+" · Racha: "+streak()+" días · Estudio: "+Math.round(S.min||0)+" min · Vocabulario: "+S.vocab.length+" palabras"));
 if(S.sum)o.append(E("p",0,"📌 "+S.sum));
-o.append(E("b",0,"Habilidades"));Object.keys(SKN).forEach(k=>{const v=skv(k);o.append(E("div",0,SKN[k]+": "+(v==null?"sin datos":v+"%")));const x=E("div","bar");x.style.width=(v||0)+"%";o.append(x)});
+o.append(E("b",0,"Habilidades"));Object.keys(SK_()).forEach(k=>{const v=skv(k);o.append(E("div",0,SK_()[k]+": "+(v==null?"sin datos":v+"%")));const x=E("div","bar");x.style.width=(v||0)+"%";o.append(x)});
 if(S.topics.length){o.append(E("b",0,"Temas trabajados"));o.append(E("p","mu",S.topics.slice(-12).join(" · ")))}
 o.append(E("b",0,"Puntos débiles"));const w=Object.entries(S.weak).filter(a=>a[1]>0).sort((a,b)=>b[1]-a[1]);
 if(!w.length)o.append(E("p","mu","Aún no hay datos. Habla con tu profe o haz un test."));
@@ -473,7 +492,7 @@ const z=$("#sm");z.textContent="";const i=E("input");i.type="password";i.placeho
 b.onclick=async()=>{if(i.value.length<8){z.append(E("p","bad","Mínimo 8 caracteres."));return}const salt=crypto.getRandomValues(new Uint8Array(16));KEY=await deriveK(i.value,salt);KSALT=b64(salt);sv();secUI();z.textContent="🔒 Claves cifradas con tu contraseña. Si la olvidas no se pueden recuperar."};z.append(i,b)};
 $("#ex1").onclick=()=>{const j=JSON.stringify({v:1,db:DB},null,1);try{if(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform()&&navigator.share){navigator.share({title:"Copia Profe IA",text:j}).catch(()=>{});return}const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([j],{type:"application/json"}));a.download="profe-ia-copia.json";document.body.append(a);a.click();a.remove()}catch(e){$("#sm").textContent="No se pudo exportar."}};
 $("#imb").onclick=()=>$("#im").click();
-$("#im").onchange=async e=>{try{const f=e.target.files[0];if(!f||f.size>5e6)throw 0;const j=JSON.parse(await f.text());if(!j.db||typeof j.db.langs!="object")throw 0;for(const k in j.db.langs){if(L[k]&&j.db.langs[k]&&typeof j.db.langs[k]=="object")DB.langs[k]=Object.assign(newP(),j.db.langs[k])}S=Object.assign(newP(),DB.langs[CUR]||{});save();lv();draw();$("#sm").textContent="✔ Copia restaurada."}catch(x){$("#sm").textContent="Archivo no válido."}};
+$("#im").onchange=async e=>{try{const f=e.target.files[0];if(!f||f.size>5e6)throw 0;const j=JSON.parse(await f.text());if(!j.db||typeof j.db.langs!="object")throw 0;for(const k in j.db.langs){if((L[k]||/^S:.{1,60}$/.test(k))&&j.db.langs[k]&&typeof j.db.langs[k]=="object")DB.langs[k]=Object.assign(newP(),j.db.langs[k])}S=Object.assign(newP(),DB.langs[CUR]||{});save();lv();draw();$("#sm").textContent="✔ Copia restaurada."}catch(x){$("#sm").textContent="Archivo no válido."}};
 let wpt=0;$("#wp").onclick=()=>{if(Date.now()-wpt>4000){wpt=Date.now();$("#wp").textContent="⚠ ¿Seguro? Pulsa otra vez";setTimeout(()=>$("#wp").textContent="🗑 Borrar todos mis datos",4100);return}try{["profe","profe2","profecfg","profekey","profemode","profemdl","profeurl"].forEach(k=>localStorage.removeItem(k))}catch(e){}location.reload()};
 $("#dm").onclick=async()=>{const pr=PR(),base=($("#url").value.trim()||pr[2]).replace(/\/$/,""),k=$("#key").value.trim(),h={};if(k)h.authorization="Bearer "+k;
 try{const l=await post(base+"/models",h,null,"GET"),ids=A_(l.data).map(x=>String(x.id).replace(/^models\//,"")),dl_=$("#mlist");dl_.textContent="";ids.slice(0,300).forEach(i=>{const o=E("option");o.value=i;dl_.append(o)});
@@ -483,15 +502,15 @@ secUI();audList();lv();
 
 /* ======== Elegir nivel, prueba de nivel y ritmo ======== */
 const pace=()=>{const r=S.rec||[];if(r.length<3)return "aún hay pocos datos: empieza en el nivel indicado y ajusta rápido según sus respuestas.";const ok=r.filter(Boolean).length/r.length;return Math.round(ok*100)+"% de turnos recientes sin errores. "+(ok>=.75?"El alumno va muy bien: sube la dificultad con frases más largas y estructuras nuevas, usa más "+T()+" y avanza de subtema sin repetir lo básico.":ok<=.4?"Simplifica y refuerza con más ejemplos antes de avanzar.":"Mantén el ritmo y varía los ejercicios.")};
-function chooseLevel(l){const i=LV.indexOf(l);if(i<0)return;S.level=l;S.acc=i>0?LV[i-1]:"";S.decl=true;S.cur="";curUnit();S.rec=[];save();lv();nb();if($("#p-plan").classList.contains("on"))plan()}
+function chooseLevel(l){const i=LV.indexOf(l);if(i<0)return;S.level=l;S.acc=i>0?LV[i-1]:"";S.decl=true;S.cur="";curUnit();S.rec=[];save();lv();nb();if($("#p-plan").classList.contains("on"))plan();ensureSyl().then(()=>{if($("#p-plan").classList.contains("on"))plan()}).catch(()=>{})}
 function levelControls(o){const c=E("div","pre");
 if(!S.placed&&!S.decl)c.append(E("p",0,"👋 ¿En qué nivel empiezas? Haz la prueba de nivel o elige el tuyo."));
 const r=E("div","row");r.style.flexWrap="wrap";r.style.alignItems="center";
 const t1=E("button","p","📝 Prueba de nivel rápida");t1.onclick=()=>{tab("exam");$("#xm").value="place";$("#mk").click()};
 const t2=E("button",0,"📋 Prueba completa");t2.onclick=()=>{tab("exam");$("#xm").value="place2";$("#mk").click()};
-const s1=E("select");LV.forEach(l=>{const op=E("option",0,l);op.value=l;s1.append(op)});s1.value=S.level;
+const s1=E("select");LV.forEach(l=>{const op=E("option",0,lb(l));op.value=l;s1.append(op)});s1.value=S.level;
 const b1=E("button",0,"🎚 Estudiar este nivel");b1.onclick=()=>chooseLevel(s1.value);
-const s2=E("select");LV.forEach(l=>{const op=E("option",0,"Examen "+l);op.value=l;s2.append(op)});s2.value=S.level;
+const s2=E("select");LV.forEach(l=>{const op=E("option",0,"Examen "+lb(l));op.value=l;s2.append(op)});s2.value=S.level;
 const b2=E("button",0,"🎓 Hacer ese examen de nivel");b2.onclick=()=>{tab("exam");levelTest(s2.value)};
 r.append(t1,t2,s1,b1,s2,b2);c.append(r);
 c.append(E("p","mu",S.decl?"Has elegido tu nivel. Haz la prueba para confirmarlo.":"Si apruebas el examen de un nivel (75%), lo acreditas y pasas al siguiente."));o.append(c)}
@@ -499,16 +518,59 @@ const LD={A1:"principiante",A2:"básico",B1:"intermedio",B2:"intermedio alto",C1
 function nb(){const b=$("#nb");if(S.placed||S.decl){b.hidden=true;return}b.hidden=false;b.textContent="";
 b.append(E("h3",0,"🎚 ¿Desde qué nivel quieres empezar en "+T()+"?"));
 const r=E("div","row");r.style.flexWrap="wrap";r.style.alignItems="center";
-const s1=E("select");LV.forEach(l=>{const o=E("option",0,l+" · "+LD[l]);o.value=l;s1.append(o)});
+const s1=E("select");LV.forEach(l=>{const o=E("option",0,(isS()?"":l+" · ")+LDX(l));o.value=l;s1.append(o)});
 const g=E("button","p","▶ Empezar desde este nivel");g.onclick=()=>{const l=s1.value;chooseLevel(l);send("Empecemos la clase en mi nivel "+l+": "+curTitle()+". Preséntame la unidad y propón el primer ejercicio.")};
 r.append(s1,g);b.append(r);
 const r2=E("div","row");r2.style.flexWrap="wrap";
 const a=E("button",0,"📝 No sé mi nivel: hacer la prueba");a.onclick=()=>{tab("exam");$("#xm").value="place";$("#mk").click()};
 const c=E("button",0,"🌱 Empezar desde cero (A1)");c.onclick=()=>{chooseLevel("A1");send("Hola, quiero empezar desde cero. "+curTitle()+".")};
 r2.append(a,c);b.append(r2)}
-LV.forEach(l=>{const o=E("option",0,l+" · "+LD[l]);o.value=l;$("#lvq").append(o)});
+const LDX=l=>isS()?SD[l]:LD[l],fillLv=()=>{$("#lvq").textContent="";LV.forEach(l=>{const o=E("option",0,(isS()?"":l+" · ")+LDX(l));o.value=l;$("#lvq").append(o)});$("#lvq").value=S.level};fillLv();
 $("#lvq").onchange=()=>chooseLevel($("#lvq").value);
 nb();lv();
+
+/* ======== Cualquier materia ======== */
+async function ensureSyl(){if(!isS()||(S.syl||{})[S.level])return;const x=await aiR(`Diseña el temario de ${T()} para el nivel ${lb(S.level)} (alumno que habla ${N()}). ${scale()}8 unidades ordenadas de menor a mayor dificultad, con títulos cortos en ${N()}. SOLO JSON: {"units":["",""]}`,0,0,y=>{y.units=A_(y.units||y.unidades).map(String).filter(Boolean).slice(0,12);if(y.units.length<3)throw new Error("formato")});S.syl=S.syl||{};S.syl[S.level]=x.units;S.cur="";curUnit();save();lv()}
+const pmFill=()=>{const p=$("#pm");p.textContent="";(isS()?[["prob","Problemas y ejercicios"],["listen","Explicación en audio"],["voc","Conceptos clave (tarjetas)"]]:[["listen","Comprensión auditiva (audio)"],["dict","Dictado"],["pron","Pronunciación"],["voc","Vocabulario (tarjetas)"]]).forEach(([v,t])=>{const o=E("option",0,t);o.value=v;p.append(o)})};pmFill();
+async function prProb(o){const r=await aiR(`Crea 3 problemas o ejercicios de desarrollo de ${T()} de nivel ${lb(S.level)} sobre «${curTitle()}» (alumno que habla ${N()}). ${scale()}Enunciados claros en ${N()}, de dificultad creciente. SOLO JSON: {"problems":["enunciado 1","enunciado 2","enunciado 3"]}`,0,1,x=>{x.problems=A_(x.problems||x.problemas).map(String).filter(Boolean);if(x.problems.length<1)throw new Error("formato")});
+items(o,r.problems.map((q,i)=>({k:"write",q,sk:"write",sec:i?"":"Problemas y ejercicios"})),pct=>{o.append(E("h3",0,"Nota: "+pct+"%"))})}
+async function runMockS(){const o=xr(),lv_=S.level,base=T()+" (nivel "+lb(lv_)+"), para un alumno que habla "+N()+". "+scale();
+const QJ='"questions":[{"q":"","options":["","","",""],"answer":0,"topic":"","why":"explicación breve en '+N()+'"}]';
+const mapQ=(x,sec,s2)=>A_(x.questions||x.preguntas).map(normQ).filter(q=>q.q&&q.options.length>1).map(q=>Object.assign({k:"mcq",sec,sk:s2},q));
+const list=[],fail=[];const step=async(n,nm,f)=>{o.textContent="Simulacro: preparando "+n+"/3 ("+nm+")…";try{await f()}catch(e){fail.push(nm)}};
+await step(1,"conceptos",async()=>{const x=await aiR(`Crea la sección de conceptos de ${base}8 preguntas de opción múltiple de conocimientos y cálculo, enunciados en ${N()}, 4 opciones, solo UNA correcta. SOLO JSON: {${QJ}}`,0,1,y=>{if(!mapQ(y,"","").length)throw new Error("formato")});list.push(...mapQ(x,"1. Conceptos","gram"))});
+await step(2,"caso práctico",async()=>{const x=await aiR(`Crea la sección de caso práctico de ${base}Un texto breve (unas 150 palabras) con un caso, dato o experimento y 4 preguntas de opción múltiple sobre él. SOLO JSON: {"text":"",${QJ}}`,0,1,y=>{if(!y.text||!mapQ(y,"","").length)throw new Error("formato")});const q=mapQ(x,"2. Caso práctico","read");q[0].pre=x.text;list.push(...q)});
+await step(3,"resolución",async()=>{const x=await aiR(`Crea la sección de resolución de problemas de ${base}2 problemas de desarrollo adecuados al nivel. SOLO JSON: {"problems":["",""]}`,0,0,y=>{y.problems=A_(y.problems||y.problemas).map(String).filter(Boolean);if(!y.problems.length)throw new Error("formato")});x.problems.forEach((q,i)=>list.push({k:"write",q,sk:"write",sec:i?"":"3. Resolución de problemas"}))});
+if(list.length<3){o.textContent="No se pudo preparar el simulacro. "+(fail.length?"Fallaron: "+fail.join(", ")+". ":"")+"Revisa los ajustes de IA y vuelve a intentarlo.";return}
+items(o,list,(pct,res)=>{const by={};res.forEach(r=>{const k=String(r.it.sec||"").replace(/^\d\.\s*/,"");(by[k]=by[k]||[]).push(r.sc)});const secs={};
+o.append(E("h3",0,"Resultado del simulacro: "+pct+"%"));
+Object.keys(by).forEach(k=>{secs[k]=Math.round(100*by[k].reduce((a,b)=>a+b,0)/by[k].length);o.append(E("div",0,k+": "+secs[k]+"%"));const br=E("div","bar");br.style.width=secs[k]+"%";o.append(br)});
+const weak=Object.keys(secs).sort((a,b)=>secs[a]-secs[b])[0];
+o.append(E("p",pct>=60?"good":"bad",pct>=75?"Muy bien: dominas el nivel "+lb(lv_)+". Haz el examen de nivel para avanzar.":pct>=60?"Vas bien. Refuerza: "+weak+".":"Aún necesitas repasar. Empieza por: "+weak+"."),E("p","mu","Simulacro orientativo corregido por IA: puede cometer errores. No es un examen oficial."));
+S.mocks.push({d:new Date().toLocaleDateString(),lvl:lv_,pct,secs});S.mocks=S.mocks.slice(-12);logL("Simulacro "+lb(lv_),pct);save();lv()});
+o.prepend(E("p","mu","Haz todas las secciones y pulsa «Corregir» al final."))}
+/* ======== OpenMAIC: aulas interactivas ======== */
+const omBase=()=>($("#om").value.trim()||"https://open.maic.chat").replace(/\/$/,"");
+const omReq=()=>isS()?`Crea una clase interactiva en ${N()} sobre «${curTitle()}» de la materia ${T()} para un alumno de nivel ${lb(S.level)}. Incluye explicación paso a paso con ejemplos, un cuestionario y, si aplica, una simulación o actividad práctica.`:`Crea una clase interactiva para aprender ${T()} (nivel ${S.level}) sobre «${curTitle()}», con explicaciones en ${N()}, ejemplos, ejercicios, un cuestionario y práctica de conversación.`;
+const omLink=(t,u)=>{safeURL(u);const a=E("a","btn",t);a.href=u;a.target="_blank";a.rel="noopener noreferrer";return a};
+function omList(){const o=$("#oml");if(!o)return;o.textContent="";(S.aulas||[]).forEach(x=>{try{o.append(omLink("🎓 "+x.t+" ("+x.d+")",x.url))}catch(e){}})}
+function omFallback(req,base,e){const o=$("#oms");o.textContent="";o.append(E("p","mu","No se pudo generar el aula desde aquí ("+String((e&&e.message)||e).slice(0,100)+"). Puedes hacerlo a mano: copia este texto y pégalo en OpenMAIC."));
+try{navigator.clipboard.writeText(req).catch(()=>{})}catch(x){}
+const t=E("textarea");t.value=req;t.rows=4;t.style.width="100%";t.readOnly=true;o.append(t);try{o.append(omLink("🌐 Abrir OpenMAIC",base))}catch(x){}}
+async function omGen(){const o=$("#oms"),base=omBase(),req=omReq(),sp=window.__t||3000;o.textContent="";
+try{safeURL(base);o.textContent="Enviando la petición a OpenMAIC…";
+const j=await post(base+"/api/generate-classroom",{"content-type":"application/json"},{requirement:req});
+const id=j.jobId||j.id;let poll=j.pollUrl||(id?"/api/generate-classroom/"+id:"");if(!poll)throw new Error("respuesta inesperada");if(poll.startsWith("/"))poll=base+poll;
+const t0=Date.now();let r;
+for(;;){await new Promise(x=>setTimeout(x,sp));r=await post(poll,{},null,"GET");const st_=String(r.status||r.state||"").toLowerCase();o.textContent="Generando el aula… ("+(st_||"en curso")+") "+Math.round((Date.now()-t0)/1000)+" s";
+if(/succeed|complete|done/.test(st_))break;if(/fail|error/.test(st_))throw new Error(String(r.error||"la generación falló").slice(0,80));if(Date.now()-t0>12*60e3)throw new Error("tiempo agotado")}
+const res=r.result||r,cid=res.classroomId||res.id;let url=res.url||res.classroomUrl||(cid?base+"/classroom/"+cid:"");if(!url)throw new Error("sin dirección del aula");if(url.startsWith("/"))url=base+url;
+safeURL(url);S.aulas=[{t:curTitle(),url,d:new Date().toLocaleDateString()}].concat(S.aulas||[]).slice(0,10);save();omList();o.textContent="✅ Aula lista: ";o.append(omLink("🎓 Abrir aula",url))}
+catch(e){omFallback(req,base,e)}}
+$("#omg").onclick=omGen;
+try{$("#omo").href=omBase()}catch(e){}
+$("#om").value=CF.om||"";$("#om").oninput=()=>{CF.om=$("#om").value.trim();sv();try{$("#omo").href=omBase()}catch(e){}};
+omList();
 
 if(window.speechSynthesis)speechSynthesis.getVoices();
 draw();matList();
